@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { loadTrip } from "@/lib/trip/load";
 import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/supabase/server";
-import { budgetBase, dateRange, dayCount, dayL, dayLabel, decQuestion, decTitle, fmtTime, forecastBase, healthChecks, inCurrency, itemTitle, leadingOption, nowSlots, optionLabel, photoOf, place, placeName, spentBase, votersOf } from "@/lib/trip/derive";
+import { budgetBase, dateRange, dayCount, dayL, dayLabel, decQuestion, decTitle, fmtTime, forecastBase, healthChecks, inCurrency, itemsOnDay, itemTitle, leadingOption, myBalanceText, nowSlots, optionLabel, photoOf, place, placeName, plan, spentBase, votersOf } from "@/lib/trip/derive";
+import { navUrl } from "@/lib/nav";
 import { Avatars, Bar, Eyebrow, Pill } from "@/components/ui";
 import { demoNow } from "@/lib/trip/clock";
 import { SNAP_INPUT } from "@/components/AiAdd";
@@ -19,6 +20,47 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
   const total = dayCount(b.trip); const dayInfo = dayL(b.days.find(d => d.day === day), locale);
   const before = day < 1, after = day > total;
   const canEdit = ["owner", "admin", "traveller"].includes(b.members.find(m => m.user_id === user?.id)?.role || "");
+  // Today card: one state for each moment of the trip, each with one main button.
+  const balance = myBalanceText(b, user?.id, rc, t); const owing = plan(b).length > 0;
+  const day1 = itemsOnDay(b, 1); const tomorrowFirst = !before && !after && day < total ? itemsOnDay(b, day + 1)[0] || null : null;
+  const daysToGo = before ? Math.ceil((new Date(b.trip.start_date + "T00:00:00").getTime() - now.getTime()) / 86400000) : 0;
+  const photoCount = Object.values(b.itemPhotos || {}).reduce((a, v) => a + v.length, 0) + (b.tripPhotos || []).length;
+  const mainBtn = "btn btn-sun mt-4 flex w-full min-h-12 items-center justify-center gap-2 text-[1.0625rem]";
+  const stop = (n: NonNullable<typeof next>) => { const ph = photoOf(b, n); const pl = place(b, n.place_id); return (
+    <Link href={`${base}/plan/${n.id}`} className="mt-2 flex items-center gap-3.5">
+      {ph ? <img src={ph} alt="" className="h-16 w-16 rounded-2xl object-cover ring-2 ring-white/40" /> : <span className="text-[2.5rem]">{n.emoji}</span>}
+      <div className="min-w-0 flex-1"><div className="font-display text-[1.25rem] font-bold leading-tight">{itemTitle(n, locale)}</div><div className="text-[0.875rem] text-white/90">{fmtTime(n.start_time, locale)}{pl ? ` · ${placeName(pl, locale)}` : ""}</div>{n.travel_min ? <div className="mt-1 text-[0.75rem] text-white/80">🚗 {t("home.minAway", { n: n.travel_min })}</div> : null}</div>
+      <span className="text-white/70">›</span>
+    </Link>); };
+  const navBtn = (n: NonNullable<typeof next>) => { const pl = place(b, n.place_id); const url = pl ? navUrl({ lat: pl.lat, lng: pl.lng, address: pl.address, name: placeName(pl, locale) || pl.name, near: b.trip.destination }) : null;
+    return url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={t("home.navAria", { place: placeName(pl, locale) || itemTitle(n, locale) })} className={mainBtn}>🧭 {t("home.navNext")}</a>
+      : canEdit ? <Link href={`${base}/plan/${n.id}`} className="mt-3 inline-block text-[0.875rem] font-bold text-white underline underline-offset-4">📍 {t("home.addPlace")}</Link> : null; };
+  const eyebrow = (l: string, r?: string) => <div className="flex items-center justify-between gap-2"><span className="eyebrow text-white/85">{l}</span>{r && <span className="text-[0.75rem] text-white/85">{r}</span>}</div>;
+  const hero = (
+    <div className="card-hero">
+      {before ? <>
+        {eyebrow(daysToGo <= 1 ? t("home.startsTomorrow") : t("home.daysToGo", { n: daysToGo }), t("ui.dayN", { n: 1 }))}
+        {day1[0] ? stop(day1[0]) : <p className="mt-2 text-white/90">{b.trip.name}</p>}
+        <Link href={`${base}/plan`} className={mainBtn}>📋 {t("home.seePlan")}</Link>
+      </> : after ? <>
+        {eyebrow(t("home.tripDone"))}
+        <div className="mt-2 font-display text-[1.375rem] font-bold leading-tight">{t("home.tripStats", { days: total, photos: photoCount })}</div>
+        <div className="text-[0.875rem] text-white/90">{b.trip.emoji} {b.trip.name}</div>
+        <div className="flex gap-2"><Link href={`${base}/memories`} className={`${mainBtn} flex-1`}>📸 {t("home.seeMemories")}</Link>{owing && <Link href={`${base}/money?tab=balances`} className="btn mt-4 flex min-h-12 items-center bg-white/15 text-white">💰 {t("home.settleUp")}</Link>}</div>
+      </> : next ? <>
+        <p className="mb-2 rounded-xl bg-white/12 px-3 py-1.5 text-[0.875rem] text-white">{current ? `${t("today.now")} · ${itemTitle(current, locale)}` : t("home.freeNow")}</p>
+        {eyebrow(`${t("home.next")} · ${fmtTime(next.start_time, locale)}`, dayLabel(b.trip, day, locale))}
+        {stop(next)}
+        {navBtn(next)}
+      </> : <>
+        {current && <p className="mb-2 rounded-xl bg-white/12 px-3 py-1.5 text-[0.875rem] text-white">{t("today.now")} · {itemTitle(current, locale)}</p>}
+        {eyebrow(dayLabel(b.trip, day, locale))}
+        <div className="mt-2 font-display text-[1.375rem] font-bold leading-tight">{current ? t("home.nothingElse") : t("home.doneToday")}</div>
+        {tomorrowFirst && <div className="text-[0.875rem] text-white/90">{t("home.tomorrow", { time: fmtTime(tomorrowFirst.start_time, locale), title: itemTitle(tomorrowFirst, locale) })}</div>}
+        <Link href={`${base}/memories`} className={mainBtn}>📸 {t("home.seePhotos")}</Link>
+      </>}
+    </div>
+  );
   return (
     <div>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -33,21 +75,12 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
 
       <div className="md:grid md:grid-cols-[1.15fr_.85fr] md:gap-6">
         <div>
-          <div className="card-hero">
-            <div className="flex items-center justify-between"><span className="eyebrow text-white/85">{before ? t("ui.dayN", { n: 1 }) : t("home.next")}</span><span className="text-[0.75rem] text-white/85">{!before && !after ? dayLabel(b.trip, day, locale) : ""}</span></div>
-            {(() => { const n = before ? (b.items.filter(i => i.day === 1).sort((x, y) => x.start_time.localeCompare(y.start_time))[0] || null) : next; if (!n) return <p className="mt-2 text-white/90">{t("home.nothingElse")}</p>; const ph = photoOf(b, n); const pl = place(b, n.place_id); return (
-              <Link href={`${base}/plan/${n.id}`} className="mt-2 flex items-center gap-3.5">
-                {ph ? <img src={ph} alt="" className="h-16 w-16 rounded-2xl object-cover ring-2 ring-white/40" /> : <span className="text-[2.5rem]">{n.emoji}</span>}
-                <div className="min-w-0 flex-1"><div className="font-display text-[1.25rem] font-bold leading-tight">{itemTitle(n, locale)}</div><div className="text-[0.875rem] text-white/90">{fmtTime(n.start_time, locale)}{pl ? ` · ${placeName(pl, locale)}` : ""}</div>{n.travel_min ? <div className="mt-1 text-[0.75rem] text-white/80">🚗 {t("home.minAway", { n: n.travel_min })}{current ? ` · ${t("today.now").toLowerCase()}: ${itemTitle(current, locale)}` : ""}</div> : null}</div>
-                <span className="text-white/70">›</span>
-              </Link>); })()}
-            <div className="mt-3 flex gap-2"><Link href={`${base}/map`} className="btn btn-sun btn-sm">{t("home.directions")}</Link><Link href={`${base}/travel`} className="btn btn-sm bg-white/15 text-white">{t("home.travelMode")}</Link></div>
-          </div>
+          {hero}
 
-          <section className="mt-5">
+          {!after && <section className="mt-5">
             <Eyebrow action={{ href: `${base}/today`, label: t("home.fullDay") }}>{t("home.today")}</Eyebrow>
             <div className="card divide-y divide-line-2 p-0">
-              {(before ? b.items.filter(i => i.day === 1).sort((x, y) => x.start_time.localeCompare(y.start_time)) : items).map(i => (
+              {(before ? day1 : items).map(i => (
                 <Link key={i.id} href={`${base}/plan/${i.id}`} className="flex items-center gap-3 px-4 py-3">
                   <span className="num w-[66px] shrink-0 text-[0.8125rem] font-bold text-ink-2">{fmtTime(i.start_time, locale)}</span><span>{i.emoji}</span>
                   <span className="min-w-0 flex-1 truncate font-semibold">{itemTitle(i, locale)}</span>
@@ -56,7 +89,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
               ))}
               {!items.length && !before && <div className="px-4 py-3 text-ink-2">{t("home.nothingElse")}</div>}
             </div>
-          </section>
+          </section>}
 
           <section className="mt-5">
             <Eyebrow action={{ href: `${base}/decisions`, label: t("home.allDecisions") }}>{t("home.decision")}</Eyebrow>
@@ -81,6 +114,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
                 <div><div className="text-[0.7813rem] text-ink-3">{t("home.forecast")}</div><div className={`num font-display text-[1.25rem] font-bold ${bud != null && fc > bud ? "text-warn" : ""}`}>{inCurrency(b, fc, rc)}</div></div>
               </div>
               {bud != null && <div className="mt-3"><Bar pct={spent / bud * 100} ghost={(fc - spent) / bud * 100} /></div>}
+              {balance && <Link href={`${base}/money?tab=balances`} className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 p-3 text-[0.9063rem] font-bold">💵<span className="min-w-0 flex-1">{balance}</span><span className="text-ink-3">›</span></Link>}
               {bud != null && (fc > bud ? <div className="mt-3 flex gap-2 rounded-xl bg-warn-soft p-3 text-[0.875rem]">⚠️<span>{t("home.over", { amount: inCurrency(b, fc - bud, rc) })}</span></div> : <div className="mt-3 flex gap-2 rounded-xl bg-good-soft p-3 text-[0.875rem]">✅<span>{t("home.under")}</span></div>)}
             </div>
           </section>

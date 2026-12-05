@@ -118,6 +118,13 @@ export function netBalances(b: TripBundle) {
   return calcBalances(b.members.map(m => m.user_id), b.expenses.map(e => ({ id: e.id, payerId: e.payer_id, baseMinor: e.base_minor })), b.shares.map(s => ({ expenseId: s.expense_id, userId: s.user_id, shareMinor: s.share_minor })), b.settlements.map(s => ({ fromUserId: s.from_user, toUserId: s.to_user, amountMinor: s.amount_minor })));
 }
 export const plan = (b: TripBundle) => calcPlan(netBalances(b));
+/** "You owe John HK$120 · Mary owes you HK$40" in the viewer's language; "settled up" once there are expenses; null before any. */
+export function myBalanceText(b: TripBundle, me: string | undefined, currency: string, t: (k: string, v?: Record<string, string | number>) => string) {
+  const nameOf = (id: string) => b.members.find(m => m.user_id === id)?.profile.name || "";
+  const mine = me ? plan(b).filter(p => p.fromUserId === me || p.toUserId === me) : [];
+  if (mine.length) return mine.map(p => p.fromUserId === me ? t("home.youOwe", { name: nameOf(p.toUserId), amount: inCurrency(b, p.amountMinor, currency) }) : t("home.owesYou", { name: nameOf(p.fromUserId), amount: inCurrency(b, p.amountMinor, currency) })).join(" · ");
+  return b.expenses.length ? t("home.settled") : null;
+}
 
 /** Format a base-minor amount in a reporting currency. */
 export function inCurrency(b: TripBundle, baseMinor: number, currency: string, opts?: { decimals?: number }) {

@@ -4,7 +4,8 @@ import { loadTrip } from "@/lib/trip/load";
 import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/supabase/server";
 import { demoNow } from "@/lib/trip/clock";
-import { budgetBase, dayLabel, decTitle, fmtTime, inCurrency, itemTitle, nowSlots, photoOf, place, placeName, spentBase, votersOf, netBalances, plan } from "@/lib/trip/derive";
+import { budgetBase, dayLabel, decTitle, fmtTime, inCurrency, itemTitle, nowSlots, photoOf, place, placeName, spentBase, votersOf, myBalanceText } from "@/lib/trip/derive";
+import { navUrl } from "@/lib/nav";
 import { Bar, Eyebrow, PageHead } from "@/components/ui";
 
 export default async function Today({ params }: { params: Promise<{ tripId: string }> }) {
@@ -15,9 +16,8 @@ export default async function Today({ params }: { params: Promise<{ tripId: stri
   const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const spent = spentBase(b), bud = budgetBase(b);
   const openForMe = b.decisions.filter(d => d.status !== "confirmed" && !b.votes.some(v => v.decision_id === d.id && v.user_id === user?.id));
-  const me = user?.id; const net = netBalances(b); const mine = plan(b).filter(p => p.fromUserId === me || p.toUserId === me);
-  const nameOf = (id: string) => b.members.find(m => m.user_id === id)?.profile.name || "";
-  const balanceText = Math.abs(net[me || ""] || 0) < 1 ? "You're settled up with everyone." : mine.map(p => p.fromUserId === me ? `You owe ${nameOf(p.toUserId)} ${inCurrency(b, p.amountMinor, rc)}` : `${nameOf(p.fromUserId)} owes you ${inCurrency(b, p.amountMinor, rc)}`).join(" · ");
+  const balanceText = myBalanceText(b, user?.id, rc, t) || t("home.settled");
+  const nextPl = next ? place(b, next.place_id) : null; const nav = nextPl ? navUrl({ lat: nextPl.lat, lng: nextPl.lng, address: nextPl.address, name: placeName(nextPl, locale) || nextPl.name, near: b.trip.destination }) : null;
   const block = (label: string, i: typeof current, extra?: string) => i ? (
     <section className="mt-5"><Eyebrow>{label}</Eyebrow>
       <Link href={`${base}/plan/${i.id}`} className="card flex items-center gap-3.5">
@@ -26,7 +26,7 @@ export default async function Today({ params }: { params: Promise<{ tripId: stri
       </Link></section>) : null;
   return (
     <div>
-      <PageHead title={t("common.today")} sub={day >= 1 ? dayLabel(b.trip, day, locale, true) : dayLabel(b.trip, 1, locale, true)} right={<Link href={`${base}/travel`} className="btn btn-outline btn-sm">🧭 {t("home.travelMode")}</Link>} />
+      <PageHead title={t("common.today")} sub={day >= 1 ? dayLabel(b.trip, day, locale, true) : dayLabel(b.trip, 1, locale, true)} right={nav ? <a href={nav} target="_blank" rel="noopener noreferrer" aria-label={t("home.navAria", { place: placeName(nextPl, locale) })} className="btn btn-sun btn-sm">🧭 {t("home.navNext")}</a> : undefined} />
       <div className="md:grid md:grid-cols-2 md:gap-6">
         <div>
           {current ? block(t("today.now"), current, `${t("common.done")} ${fmtTime(current.end_time || current.start_time, locale)}`) : <section className="mt-5"><Eyebrow>{t("today.now")}</Eyebrow><div className="card bg-surface-2 shadow-none"><b>{next ? t("today.free", { time: fmtTime(next.start_time, locale) }) : t("today.nothing")}</b></div></section>}

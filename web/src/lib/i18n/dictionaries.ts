@@ -52,7 +52,11 @@ const en = {
     draftHint: "Here's a draft. ✓ keep, ✕ remove, ⟳ swap for something else. Places get checked on the map.", swapping: "Finding another…", checking: "Checking the map…", remove: "Remove", keep: "Keep", swap: "Swap", summary: "{n} places kept", create: "Create trip", startOver: "Change my answers" },
   home: {
     next: "Next", today: "Today", fullDay: "Full day", decision: "Group decision", allDecisions: "All decisions", money: "Money", details: "Details",
-    health: "Trip health", directions: "Directions", travelMode: "Travel Mode", nothingElse: "Nothing else planned today.",
+    health: "Trip health", nothingElse: "Nothing else planned today.",
+    navNext: "Navigate to next stop", navAria: "Navigate to {place} (opens Google Maps)", addPlace: "Add a place", seePlan: "See the plan",
+    freeNow: "Free time", daysToGo: "{n} days to go", startsTomorrow: "Starts tomorrow", doneToday: "Today's plans are done 🎉", tomorrow: "Tomorrow {time} · {title}",
+    seePhotos: "See today's photos", tripDone: "Trip complete", tripStats: "{days} days · {photos} photos", seeMemories: "See memories", settleUp: "Settle up",
+    youOwe: "You owe {name} {amount}", owesYou: "{name} owes you {amount}", settled: "You're settled up",
     budget: "Budget", spent: "Spent", remaining: "Remaining", forecast: "Forecast",
     over: "You may finish about {amount} over budget.", under: "On track to finish under budget.", minAway: "{n} min from where you are",
     needsVote: "Needs your vote", voted: "{n} / {total} voted", leading: "Leading",
@@ -84,7 +88,6 @@ const en = {
   brain: { title: "Trip Brain", sub: "Ask anything about your trip. Answers use your real itinerary, bookings and expenses.", ask: "Ask Trip Brain...", try: "Try asking", another: "Ask another", note: "Trip Brain explains its reasoning, never invents bookings or rates, and asks before changing anything." },
   health: { title: "Trip Health", sub: "Everything OneTRIP is watching for you.", overall: "Overall", good: "Good", mostly: "Mostly good", attention: "Needs attention", resolve: "Resolve" },
   healthx: { flightsOk: "Flights confirmed", noFlights: "No flight booking yet", stayOk: "{name} confirmed", noStay: "No accommodation booking yet", needsDecision: "{title} needs a decision", votedOf: "{n} of {total} voted", noBooking: "{title} — no booking", notBooked: "{title} not booked", overBudget: "Forecast is {amount} over budget", overSub: "Based on paid expenses plus committed plans" },
-  travel: { title: "Travel Mode", now: "Now", next: "Next", after: "After", exit: "Exit", freeTime: "Free time" },
   more: { title: "More", settings: "Settings", travellers: "Travellers", documents: "Documents", bookings: "Bookings", history: "Activity history", memories: "Memories", notifications: "Notifications", feedback: "Give feedback", signout: "Switch trip / sign out", language: "Language" },
   settings: { look: "Look", lookSub: "Pick the mood. Data and layout stay the same.", reporting: "Reporting currency", reportingSub: "Original amounts are always kept", appearance: "Appearance", auto: "Auto", light: "Light", dark: "Dark", textSize: "Text size", textSizeSub: "Larger text for easier reading. Applies to the whole app on this device.", text_standard: "Standard", text_large: "Large", text_xlarge: "Extra large", profile: "Your name and password", profileSub: "How you appear to your travellers" },
   ui: {
@@ -168,7 +171,11 @@ const zhHant: Dictionary = {
     draftHint: "呢份係草稿。✓ 保留、✕ 刪除、⟳ 換第二個。地點會喺地圖上核對。", swapping: "搵緊第二個…", checking: "喺地圖上核對緊…", remove: "刪除", keep: "保留", swap: "換", summary: "保留咗 {n} 個地方", create: "建立行程", startOver: "改返答案" },
   home: {
     next: "下一站", today: "今日", fullDay: "全日行程", decision: "小組決定", allDecisions: "全部決定", money: "錢", details: "詳情",
-    health: "行程健康", directions: "路線", travelMode: "旅行模式", nothingElse: "今日冇其他安排。",
+    health: "行程健康", nothingElse: "今日冇其他安排。",
+    navNext: "導航去下一站", navAria: "導航去{place}（開 Google 地圖）", addPlace: "加地點", seePlan: "睇行程",
+    freeNow: "空閒中", daysToGo: "仲有 {n} 日出發", startsTomorrow: "聽日出發", doneToday: "今日安排完成 🎉", tomorrow: "聽日 {time} · {title}",
+    seePhotos: "睇今日相片", tripDone: "行程完成", tripStats: "{days} 日 · {photos} 張相", seeMemories: "睇回憶", settleUp: "結數",
+    youOwe: "你欠 {name} {amount}", owesYou: "{name} 欠你 {amount}", settled: "已結清",
     budget: "預算", spent: "已用", remaining: "剩餘", forecast: "預計",
     over: "預計會超出預算約 {amount}。", under: "預計會喺預算之內。", minAway: "距離你 {n} 分鐘",
     needsVote: "等你投票", voted: "{n} / {total} 已投票", leading: "領先",
@@ -200,7 +207,6 @@ const zhHant: Dictionary = {
   brain: { title: "Trip Brain", sub: "問任何關於呢個行程嘅嘢。答案用你真實嘅行程、預訂同使費。", ask: "問 Trip Brain...", try: "試下問", another: "再問", note: "Trip Brain 會解釋原因，唔會作預訂或匯率，改嘢之前一定會問你。" },
   health: { title: "行程健康", sub: "OneTRIP 幫你留意緊嘅所有嘢。", overall: "整體", good: "良好", mostly: "大致良好", attention: "要處理", resolve: "處理" },
   healthx: { flightsOk: "機票已確認", noFlights: "未有機票預訂", stayOk: "{name} 已確認", noStay: "未有住宿預訂", needsDecision: "「{title}」仲要決定", votedOf: "{total} 人中 {n} 人已投票", noBooking: "{title} — 未有預訂", notBooked: "{title} 未預訂", overBudget: "預計超出預算 {amount}", overSub: "根據已付使費加已承諾嘅計劃" },
-  travel: { title: "旅行模式", now: "而家", next: "下一站", after: "之後", exit: "退出", freeTime: "自由時間" },
   more: { title: "更多", settings: "設定", travellers: "旅伴", documents: "文件", bookings: "預訂", history: "活動紀錄", memories: "回憶", notifications: "通知", feedback: "俾意見", signout: "轉行程 / 登出", language: "語言" },
   settings: { look: "外觀", lookSub: "揀個心情，資料同版面唔變。", reporting: "顯示貨幣", reportingSub: "原始金額會一直保留", appearance: "主題", auto: "自動", light: "淺色", dark: "深色", textSize: "文字大小", textSizeSub: "放大文字，睇得更清楚。呢部裝置成個 App 都會套用。", text_standard: "標準", text_large: "大", text_xlarge: "特大", profile: "你嘅名同密碼", profileSub: "旅伴見到你嘅樣" },
   ui: {
