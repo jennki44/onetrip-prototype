@@ -9,8 +9,8 @@ import { markPaid } from "../actions";
 
 export default async function Settle({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params; const [b, { t }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const base = `/t/${tripId}`; const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
-  const pl = plan(b); const total = pl.reduce((a, p) => a + p.amountMinor, 0); const m = (id: string) => b.members.find(x => x.user_id === id)!.profile;
+  const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  const pl = plan(b); const total = pl.reduce((a, p) => a + p.amountMinor, 0); const m = (id: string) => b.everyone.find(x => x.user_id === id)!.profile;
   return (
     <div className="mx-auto max-w-[560px]">
       <Link href={`${base}/money?tab=balances`} className="mb-2 inline-block text-[0.875rem] font-extrabold text-ink-2">‹ {t("money.title")}</Link>

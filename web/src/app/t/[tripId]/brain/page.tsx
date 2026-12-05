@@ -10,7 +10,7 @@ import { PageHead } from "@/components/ui";
 
 export default async function Brain({ params, searchParams }: { params: Promise<{ tripId: string }>; searchParams: Promise<{ q?: string }> }) {
   const { tripId } = await params; const sp = await searchParams; const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const base = `/t/${tripId}`; const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency; const today = nowSlots(b, demoNow(b.trip)).day;
+  const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency; const today = nowSlots(b, demoNow(b.trip)).day;
   const q = (sp.q || "").slice(0, 200); const a = q ? answer(b, q, { today, me: user?.id || "", rc, locale, base }) : null;
   return (
     <div className="mx-auto max-w-[680px]">

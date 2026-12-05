@@ -10,7 +10,7 @@ import { updateTrip } from "./actions";
 export default async function TripDetails({ params, searchParams }: { params: Promise<{ tripId: string }>; searchParams: Promise<{ saved?: string; dropped?: string; error?: string; n?: string }> }) {
   const [{ tripId }, sp] = await Promise.all([params, searchParams]);
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const base = `/t/${tripId}`; const me = b.members.find(m => m.user_id === user?.id); const canManage = !!me && ["owner", "admin"].includes(me.role);
+  const base = `/t/${tripId}`; const me = b.everyone.find(m => m.user_id === user?.id); const canManage = !!me && ["owner", "admin"].includes(me.role);
   const error = sp.error === "form" ? t("tripEdit.errForm") : sp.error === "order" ? t("tripEdit.errOrder") : sp.error === "outside" ? t("tripEdit.outside", { n: Number(sp.n) || 0 }) : sp.error;
   return (
     <div className="mx-auto max-w-[560px]">

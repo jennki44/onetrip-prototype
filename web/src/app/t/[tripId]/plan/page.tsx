@@ -17,8 +17,8 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
   const total = dayCount(b.trip); const now = demoNow(b.trip); const todayDay = nowSlots(b, now).day;
   const day = Math.min(total, Math.max(1, Number(sp.day) || (todayDay >= 1 && todayDay <= total ? todayDay : 1)));
   const view = sp.view === "calendar" ? "calendar" : "timeline"; const base = `/t/${tripId}`;
-  const myRole = b.members.find(m => m.user_id === user?.id)?.role || ""; const canManage = ["owner", "admin"].includes(myRole); const canEdit = ["owner", "admin", "traveller"].includes(myRole);
-  const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  const myRole = b.everyone.find(m => m.user_id === user?.id)?.role || ""; const canManage = ["owner", "admin"].includes(myRole); const canEdit = ["owner", "admin", "traveller"].includes(myRole);
+  const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const items = itemsOnDay(b, day); const info = dayL(b.days.find(d => d.day === day), locale); const banner = resolvePhoto(b, info?.banner_url);
   const conflicts = new Set<string>(); for (let k = 1; k < items.length; k++) { const p = items[k - 1], c = items[k]; if (c.travel_min && minutes(p.end_time || p.start_time) + c.travel_min > minutes(c.start_time) + 5) conflicts.add(c.id); }
   const nm = now.getHours() * 60 + now.getMinutes();

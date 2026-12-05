@@ -10,7 +10,7 @@ import { SavedPlaces } from "@/components/SavedPlaces";
 
 export default async function Saved({ params, searchParams }: { params: Promise<{ tripId: string }>; searchParams: Promise<{ new?: string }> }) {
   const [{ tripId }, sp] = await Promise.all([params, searchParams]); const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const canEdit = ["owner", "admin", "traveller"].includes(b.members.find(m => m.user_id === user?.id)?.role || "");
+  const canEdit = ["owner", "admin", "traveller"].includes(b.everyone.find(m => m.user_id === user?.id)?.role || "");
   const total = dayCount(b.trip); const today = nowSlots(b, demoNow(b.trip)).day;
   const days = Array.from({ length: total }, (_, k) => ({ day: k + 1, label: dayLabel(b.trip, k + 1, locale) }));
   // Newly saved first, then by when they were added (newest first).

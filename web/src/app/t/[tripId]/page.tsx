@@ -8,18 +8,19 @@ import { navUrl } from "@/lib/nav";
 import { Avatars, Bar, Eyebrow, Pill } from "@/components/ui";
 import { demoNow } from "@/lib/trip/clock";
 import { SNAP_INPUT } from "@/components/AiAdd";
+import { TripSwitcher } from "@/components/TripSwitcher";
 
 export default async function TripHome({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]);
   if (!b) notFound();
   const now = demoNow(b.trip); const { day, next, current, items } = nowSlots(b, now);
-  const base = `/t/${tripId}`; const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const spent = spentBase(b), bud = budgetBase(b), fc = forecastBase(b, day);
   const open = b.decisions.filter(d => d.status !== "confirmed"); const checks = healthChecks(b, day, t, locale);
   const total = dayCount(b.trip); const dayInfo = dayL(b.days.find(d => d.day === day), locale);
   const before = day < 1, after = day > total;
-  const canEdit = ["owner", "admin", "traveller"].includes(b.members.find(m => m.user_id === user?.id)?.role || "");
+  const canEdit = ["owner", "admin", "traveller"].includes(b.everyone.find(m => m.user_id === user?.id)?.role || "");
   // Today card: one state for each moment of the trip, each with one main button.
   const balance = myBalanceText(b, user?.id, rc, t); const owing = plan(b).length > 0;
   const day1 = itemsOnDay(b, 1); const tomorrowFirst = !before && !after && day < total ? itemsOnDay(b, day + 1)[0] || null : null;
@@ -65,7 +66,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
     <div>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <div className="eyebrow">{b.trip.emoji} {b.trip.name} · {b.members.length} {t("common.travellers")}</div>
+          <TripSwitcher trip={b.trip} extra={` · ${b.members.length} ${t("common.travellers")}`} />
           <h1 className="text-[1.75rem] leading-tight">{b.trip.destination.split(",")[0]}</h1>
           <p className="text-[0.9063rem] text-ink-2"><Link href={`${base}/settings/trip`} className="underline decoration-dotted underline-offset-4">{dateRange(b.trip, locale)}</Link>{!before && !after ? ` · ${t("common.day")} ${day} ${t("common.of")} ${total}${dayInfo?.theme ? ` · ${dayInfo.theme}` : ""}` : before ? ` · ${t("ui.startsIn", { n: Math.ceil((new Date(b.trip.start_date + "T00:00:00").getTime() - now.getTime()) / 86400000) })}` : ` · ${t("ui.completed")}`}</p>
         </div>

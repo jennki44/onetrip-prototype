@@ -11,7 +11,7 @@ const DAYNAMES: Record<string, number> = { sunday: 0, monday: 1, tuesday: 2, wed
 
 export function answer(b: TripBundle, q: string, ctx: { today: number; me: string; rc: string; locale: string; base: string }): Answer {
   const l = q.toLowerCase(); const { today, me, rc, locale, base } = ctx; const money = (m: number, d?: number) => inCurrency(b, m, rc, d != null ? { decimals: d } : undefined);
-  const name = (id: string) => esc(b.members.find(m => m.user_id === id)?.profile.name || "someone");
+  const name = (id: string) => esc(b.everyone.find(m => m.user_id === id)?.profile.name || "someone");
   const dayFor = (offset: number) => Math.min(dayCount(b.trip), Math.max(1, (today >= 1 ? today : 1) + offset));
   if (l.includes("food") || l.includes("eat")) {
     const cats = spentByCategory(b); const food = b.expenses.filter(e => e.category === "Food"); const fb = catBudgetBase(b, "Food"); const left = fb - (cats.Food || 0); const daysLeft = Math.max(1, dayCount(b.trip) - Math.max(today, 0) + 1);

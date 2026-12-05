@@ -12,7 +12,7 @@ export async function reorderItems(raw: { tripId: string; day: number; movedId: 
   const p = z.object({ tripId: z.string().uuid(), day: z.number().int().min(1).max(60), movedId: z.string().uuid(), changes: z.array(z.object({ id: z.string().uuid(), start: hhmm, end: hhmm.nullable() })).min(1).max(30) }).parse(raw);
   const user = await currentUser(); if (!user) throw new Error("Please sign in again");
   const [b, sb] = await Promise.all([loadTrip(p.tripId), supabaseServer()]); if (!b) throw new Error("Trip not found");
-  const me = b.members.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can change the plan");
+  const me = b.everyone.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can change the plan");
   // Every item must still be on this day (someone may have moved or deleted it meanwhile).
   for (const c of p.changes) { const it = b.items.find(i => i.id === c.id); if (!it || it.day !== p.day) throw new Error("The plan changed meanwhile. Reload and try again."); }
   const now = new Date().toISOString();

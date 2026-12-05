@@ -20,9 +20,9 @@ export default async function Money({ params, searchParams }: { params: Promise<
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
   const base = `/t/${tripId}`; const tab = sp.tab === "expenses" || sp.tab === "balances" ? sp.tab : "overview";
   const catKeys = Object.keys(b.trip.budget_categories || {}); const cat = sp.cat && catKeys.includes(sp.cat) ? sp.cat : null;
-  const me = b.members.find(m => m.user_id === user?.id); const rc = me?.profile.reporting_currency || b.trip.home_currency;
+  const me = b.everyone.find(m => m.user_id === user?.id); const rc = me?.profile.reporting_currency || b.trip.home_currency;
   const day = nowSlots(b, demoNow(b.trip)).day; const spent = spentBase(b), bud = budgetBase(b), fc = forecastBase(b, day); const cats = spentByCategory(b);
-  const nameOf = (id: string) => b.members.find(m => m.user_id === id)?.profile.name || "";
+  const nameOf = (id: string) => b.everyone.find(m => m.user_id === id)?.profile.name || "";
   return (
     <div>
       <PageHead title={t("money.title")} sub={`${b.trip.base_currency} → ${rc}`} right={<div className="flex items-center gap-2"><CurrencyPicker tripId={tripId} current={rc} /><Link href={`${base}/money/new`} className="btn btn-sun btn-sm">+ {t("money.addExpense")}</Link></div>} />

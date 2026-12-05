@@ -7,7 +7,7 @@ import { Avatar, PageHead, Pill } from "@/components/ui";
 
 export default async function Travellers({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params; const [b, { t }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const base = `/t/${tripId}`; const me = b.members.find(m => m.user_id === user?.id);
+  const base = `/t/${tripId}`; const me = b.everyone.find(m => m.user_id === user?.id);
   return (
     <div className="mx-auto max-w-[640px]">
       <PageHead title={t("more.travellers")} sub={t("ui.travellersSub")} right={me && ["owner", "admin"].includes(me.role) ? <Link href={`${base}/invite`} className="btn btn-sun btn-sm">{t("ui.inviteBtn")}</Link> : undefined} />

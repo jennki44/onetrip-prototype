@@ -22,12 +22,12 @@ export async function aiReadExpense(raw: { tripId: string; text: string; today: 
   const user = await currentUser(); if (!user) return { ok: false, error: "signin" };
   const [b, sb] = await Promise.all([loadTrip(p.data.tripId), supabaseServer()]); if (!b) return { ok: false, error: "trip" };
   if (!(await takeAi(sb, "quick", p.data.tripId))) return { ok: false, error: "limit" };
-  const me = b.members.find(m => m.user_id === user.id); const categories = Object.keys(b.trip.budget_categories || { Other: 0 });
+  const me = b.everyone.find(m => m.user_id === user.id); const categories = Object.keys(b.trip.budget_categories || { Other: 0 });
   const names = b.members.map(m => m.profile.name);
   const prompt = `Trip currency: ${b.trip.base_currency}. Home currency: ${b.trip.home_currency}. Today: ${p.data.today}. Trip starts ${b.trip.start_date}.\nCategories: ${categories.join(", ")}.\nMembers: ${names.join(", ")}. The speaker is ${me?.profile.name || "unknown"}.\n\nSpoken expense: """${p.data.text}"""`;
   const r = await aiJson(Spoken, "You turn a spoken travel expense (Cantonese, Mandarin or English, informal) into form fields for a family expense-splitting app. Only use names from the member list. Never guess an amount that was not said.", prompt, { effort: "low", maxTokens: 1000 });
   if (!r.ok) return { ok: false, error: r.error };
-  const a = r.data; const byName = (n: string) => b.members.find(m => m.profile.name.toLowerCase() === n.trim().toLowerCase())?.user_id;
+  const a = r.data; const byName = (n: string) => b.everyone.find(m => m.profile.name.toLowerCase() === n.trim().toLowerCase())?.user_id;
   const payerId = !a.payer ? undefined : a.payer.toLowerCase() === "me" ? user.id : byName(a.payer);
   const parts = a.participants.map(byName).filter((x): x is string => !!x);
   return { ok: true, initial: {

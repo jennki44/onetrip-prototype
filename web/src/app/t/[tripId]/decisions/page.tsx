@@ -9,7 +9,7 @@ import { Bar, Empty, PageHead, Pill } from "@/components/ui";
 export default async function Decisions({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]);
-  if (!b) notFound(); const base = `/t/${tripId}`; const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  if (!b) notFound(); const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const open = b.decisions.filter(d => d.status !== "confirmed"), done = b.decisions.filter(d => d.status === "confirmed");
   const name = (oid: string) => { const o = b.options.find(x => x.id === oid); return o ? optionLabel(b, o, locale) : ""; };
   return (

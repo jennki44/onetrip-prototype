@@ -5,7 +5,7 @@ import { FALLBACK_PER_AUD, type RateTable } from "@/lib/rates";
 import { balances as calcBalances, settlementPlan as calcPlan, toMinor, convertMinor, fmtMoney } from "@/lib/money";
 
 export interface TripBundle {
-  trip: Trip; days: TripDay[]; members: (TripMember & { profile: Profile })[]; places: Place[]; items: ItineraryItem[]; bookings: Booking[];
+  trip: Trip; days: TripDay[]; /** Active members only (who can take part now). */ members: (TripMember & { profile: Profile })[]; /** Everyone, including people who left: use for looking up a name in the trip's history. */ everyone: (TripMember & { profile: Profile })[]; places: Place[]; items: ItineraryItem[]; bookings: Booking[];
   decisions: Decision[]; options: DecisionOption[]; votes: Vote[]; expenses: Expense[]; shares: ExpenseShare[]; settlements: Settlement[];
   notifications: Notification[]; activity: ActivityLog[]; notes: Note[]; documents: Document[];
   /** Photos added to activities, oldest first, with short-lived signed links (private storage). */
@@ -69,7 +69,7 @@ export const optionSub = (o: DecisionOption, locale?: string) => (isZh(locale) &
 export function dayL(d: TripDay | undefined, locale?: string) { if (!d) return undefined; const z = isZh(locale); return { ...d, theme: (z && d.theme_zh) || d.theme, stay: (z && d.stay_zh) || d.stay, drive: (z && d.drive_zh) || d.drive, rule: (z && d.rule_zh) || d.rule, caption: (z && d.caption_zh) || d.caption }; }
 
 export const place = (b: TripBundle, id: string | null) => (id ? b.places.find(p => p.id === id) || null : null);
-export const member = (b: TripBundle, id: string | null) => (id ? b.members.find(m => m.user_id === id) || null : null);
+export const member = (b: TripBundle, id: string | null) => (id ? b.everyone.find(m => m.user_id === id) || null : null);
 /** The picture that represents an activity: the cover chosen from its album ("doc:<id>"), else a fixed photo, else the first album photo, else the place's photo. */
 export const photoOf = (b: TripBundle, i: ItineraryItem) => {
   const album = b.itemPhotos?.[i.id] || [];
@@ -115,12 +115,12 @@ export function committedBase(b: TripBundle, today: number): number {
 }
 export const forecastBase = (b: TripBundle, today: number) => spentBase(b) + committedBase(b, today);
 export function netBalances(b: TripBundle) {
-  return calcBalances(b.members.map(m => m.user_id), b.expenses.map(e => ({ id: e.id, payerId: e.payer_id, baseMinor: e.base_minor })), b.shares.map(s => ({ expenseId: s.expense_id, userId: s.user_id, shareMinor: s.share_minor })), b.settlements.map(s => ({ fromUserId: s.from_user, toUserId: s.to_user, amountMinor: s.amount_minor })));
+  return calcBalances(b.everyone.map(m => m.user_id), b.expenses.map(e => ({ id: e.id, payerId: e.payer_id, baseMinor: e.base_minor })), b.shares.map(s => ({ expenseId: s.expense_id, userId: s.user_id, shareMinor: s.share_minor })), b.settlements.map(s => ({ fromUserId: s.from_user, toUserId: s.to_user, amountMinor: s.amount_minor })));
 }
 export const plan = (b: TripBundle) => calcPlan(netBalances(b));
 /** "You owe John HK$120 · Mary owes you HK$40" in the viewer's language; "settled up" once there are expenses; null before any. */
 export function myBalanceText(b: TripBundle, me: string | undefined, currency: string, t: (k: string, v?: Record<string, string | number>) => string) {
-  const nameOf = (id: string) => b.members.find(m => m.user_id === id)?.profile.name || "";
+  const nameOf = (id: string) => b.everyone.find(m => m.user_id === id)?.profile.name || "";
   const mine = me ? plan(b).filter(p => p.fromUserId === me || p.toUserId === me) : [];
   if (mine.length) return mine.map(p => p.fromUserId === me ? t("home.youOwe", { name: nameOf(p.toUserId), amount: inCurrency(b, p.amountMinor, currency) }) : t("home.owesYou", { name: nameOf(p.fromUserId), amount: inCurrency(b, p.amountMinor, currency) })).join(" · ");
   return b.expenses.length ? t("home.settled") : null;
@@ -147,3 +147,6 @@ export function healthChecks(b: TripBundle, today: number, t: (k: string, v?: Re
   return out;
 }
 export function healthOverall(checks: HealthCheck[]) { if (checks.some(c => c.tone === "bad")) return "bad"; if (checks.filter(c => c.tone === "warn").length > 1) return "warn"; return "good"; }
+
+/** Every photo in the trip (activity photos, then the trip album), for counting and "download all". */
+export const allPhotos = (b: TripBundle): ItemPhoto[] => [...Object.values(b.itemPhotos || {}).flat(), ...(b.tripPhotos || [])];

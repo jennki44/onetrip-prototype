@@ -129,7 +129,7 @@ export async function aiQuickSave(raw: z.input<typeof Save>) {
   if (p.photo && !p.photo.storagePath.startsWith(`${p.tripId}/items/${p.itemId}/`)) throw new Error("Bad storage path");
   const user = await currentUser(); if (!user) throw new Error("Please sign in again");
   const [b, locale, sb] = await Promise.all([loadTrip(p.tripId), getLocale(), supabaseServer()]); if (!b) throw new Error("Trip not found");
-  const me = b.members.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can add activities");
+  const me = b.everyone.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can add activities");
   if (p.day > dayCount(b.trip)) throw new Error("That day is not in this trip");
   let title = p.title; const id = p.itemId;
   if (p.join) {

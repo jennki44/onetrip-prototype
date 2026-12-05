@@ -14,6 +14,6 @@ export async function createDecision(form: FormData) {
   if (error || !d) redirect(`/t/${p.tripId}/decisions/new`);
   if (p.places.length) await sb.from("decision_options").insert(p.places.map((pid, k) => { const pl = b.places.find(x => x.id === pid); return { decision_id: d.id, trip_id: p.tripId, place_id: pid, est_pp_minor: pl?.est_pp_minor || 0, sort: k }; }));
   await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Started the ${p.title} decision with ${p.places.length} options.` });
-  await sb.from("notifications").insert({ trip_id: p.tripId, icon: "🗳", text: `${b.members.find(m => m.user_id === user.id)?.profile.name || "Someone"} started a new decision: ${p.title}.`, link: { screen: "decision", id: d.id } });
+  await sb.from("notifications").insert({ trip_id: p.tripId, icon: "🗳", text: `${b.everyone.find(m => m.user_id === user.id)?.profile.name || "Someone"} started a new decision: ${p.title}.`, link: { screen: "decision", id: d.id } });
   revalidatePath(`/t/${p.tripId}`, "layout"); redirect(`/t/${p.tripId}/decisions/${d.id}`);
 }

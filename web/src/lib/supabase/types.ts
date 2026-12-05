@@ -11,7 +11,7 @@ export type PlaceType = "hotel" | "restaurant" | "activity" | "transport" | "sho
 
 export interface Profile { id: string; name: string; initials: string; color: string; locale: string; reporting_currency: string | null; created_at: string }
 export interface Trip { id: string; name: string; destination: string; emoji: string; start_date: string; end_date: string; base_currency: string; home_currency: string; budget_minor: number | null; budget_categories: Record<string, number>; styles: string[]; invite_code: string; cover_url: string | null; status: string; created_by: string; created_at: string }
-export interface TripMember { trip_id: string; user_id: string; role: MemberRole; joined_at: string }
+export interface TripMember { trip_id: string; user_id: string; role: MemberRole; joined_at: string; left_at?: string | null }
 export interface TripDay { trip_id: string; day: number; theme: string | null; stay: string | null; drive: string | null; banner_url: string | null; caption: string | null; rule: string | null; theme_zh?: string | null; stay_zh?: string | null; drive_zh?: string | null; rule_zh?: string | null; caption_zh?: string | null }
 export interface Place { id: string; trip_id: string; name: string; type: PlaceType; area: string | null; address: string | null; lat: number | null; lng: number | null; map_x: number | null; map_y: number | null; rating: number | null; price_level: string | null; est_pp_minor: number | null; hours: string | null; emoji: string; photo_url: string | null; from_hotel_min: number | null; saved: boolean; created_by: string | null; created_at: string; name_zh?: string | null }
 export interface Document { id: string; trip_id: string; name: string; category: string; storage_path: string | null; size_bytes: number | null; linked_type: string | null; linked_id: string | null; added_by: string | null; created_at: string }
@@ -45,6 +45,9 @@ export interface Database {
       preview_trip: { Args: { p_code: string }; Returns: { id: string; name: string; destination: string; emoji: string; start_date: string; end_date: string; members: number; plans: number }[] };
       is_trip_member: { Args: { t: string }; Returns: boolean };
       trip_role: { Args: { t: string }; Returns: MemberRole };
+      leave_trip: { Args: { p_trip: string }; Returns: undefined };
+      transfer_ownership: { Args: { p_trip: string; p_new: string }; Returns: undefined };
+      my_trip_balance: { Args: { t: string }; Returns: number };
     };
     Enums: { member_role: MemberRole; item_status: ItemStatus; booking_state: BookingState; decision_status: DecisionStatus; reaction: Reaction; split_type: SplitKind; place_type: PlaceType };
     CompositeTypes: Record<string, never>;

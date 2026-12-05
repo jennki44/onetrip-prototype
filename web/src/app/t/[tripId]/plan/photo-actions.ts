@@ -48,7 +48,7 @@ export async function addPhoto(raw: { tripId: string; target: "item" | "trip"; i
   if ((p.target === "item" && !p.itemId) || !p.storagePath.startsWith(prefix)) throw new Error("Bad storage path");
   const user = await currentUser(); if (!user) throw new Error("Please sign in again");
   const [b, sb] = await Promise.all([loadTrip(p.tripId), supabaseServer()]); if (!b) throw new Error("Trip not found");
-  if (!["owner", "admin", "traveller"].includes(b.members.find(m => m.user_id === user.id)?.role || "")) throw new Error("Only travellers can add photos");
+  if (!["owner", "admin", "traveller"].includes(b.everyone.find(m => m.user_id === user.id)?.role || "")) throw new Error("Only travellers can add photos");
   const item = p.target === "item" ? b.items.find(i => i.id === p.itemId) : null; if (p.target === "item" && !item) throw new Error("That activity is not in this trip");
   if (p.day > dayCount(b.trip)) throw new Error("That day is not in this trip");
   const { error } = await sb.from("documents").insert({ trip_id: p.tripId, name: p.fileName, category: "Photos", storage_path: p.storagePath, size_bytes: p.sizeBytes, linked_type: p.target, linked_id: p.target === "item" ? p.itemId : p.tripId, added_by: user.id });

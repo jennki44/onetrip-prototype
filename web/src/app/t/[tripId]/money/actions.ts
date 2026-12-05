@@ -24,8 +24,10 @@ export type ExpenseInput = z.input<typeof expenseSchema>;
 type Parsed = z.output<typeof expenseSchema>;
 
 /** Money maths shared by create and update: amount in the receipt currency, its value in the trip currency, and each person's share. */
-function compute(p: Parsed, b: TripBundle) {
-  if (!b.members.some(m => m.user_id === p.payerId) || !p.participants.every(id => b.members.some(m => m.user_id === id))) throw new Error("Unknown traveller");
+function compute(p: Parsed, b: TripBundle, keep: string[] = []) {
+  // New money only involves active members; an edit may keep people who were already on it (even if they have since left).
+  const ok = (id: string) => b.members.some(m => m.user_id === id) || keep.includes(id);
+  if (!ok(p.payerId) || !p.participants.every(ok)) throw new Error("Unknown traveller");
   const amountMinor = toMinor(p.amount, p.currency); const r = rate(p.currency, b.trip.base_currency); const baseMinor = Math.round(amountMinor / (p.currency === "JPY" ? 1 : 100) * r * (b.trip.base_currency === "JPY" ? 1 : 100));
   let shares: Record<string, number>;
   if (p.split === "equal") shares = splitEqual(baseMinor, p.participants);
@@ -52,7 +54,7 @@ export async function createExpense(raw: ExpenseInput) {
   const { data: e, error } = await sb.from("expenses").insert({ trip_id: p.tripId, merchant: p.merchant, place_id: p.placeId || null, item_id: p.itemId || null, receipt_id: receiptId, category: p.category, amount_minor: amountMinor, currency: p.currency, base_minor: baseMinor, rate: r, date: p.date, payer_id: p.payerId, split: p.split, note: p.note || null, emoji: p.emoji || null, created_by: user.id }).select("id").single();
   if (error || !e) throw new Error(error?.message || "Could not save");
   await sb.from("expense_shares").insert(Object.entries(shares).filter(([, v]) => v > 0).map(([uid, v]) => ({ expense_id: e.id, trip_id: p.tripId, user_id: uid, share_minor: v })));
-  const payer = b.members.find(m => m.user_id === p.payerId)?.profile.name || "Someone";
+  const payer = b.everyone.find(m => m.user_id === p.payerId)?.profile.name || "Someone";
   await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Added ${fmtMoney(amountMinor, p.currency)} ${p.merchant} expense (${p.participants.length} people).` });
   await sb.from("notifications").insert({ trip_id: p.tripId, icon: "💰", text: `${payer} added ${fmtMoney(amountMinor, p.currency)} ${p.merchant} expense.`, link: { screen: "expense", id: e.id } });
   revalidatePath(`/t/${p.tripId}`, "layout");
@@ -65,7 +67,7 @@ export async function updateExpense(expenseId: string, raw: ExpenseInput) {
   const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser(); if (!user) redirect("/signin");
   const b = await loadTrip(p.tripId); if (!b) throw new Error("Trip not found");
   const old = b.expenses.find(e => e.id === id); if (!old) throw new Error("Expense not found");
-  const { amountMinor, baseMinor, r, shares } = compute(p, b);
+  const { amountMinor, baseMinor, r, shares } = compute(p, b, [old.payer_id, ...b.shares.filter(s => s.expense_id === id).map(s => s.user_id)]);
   let receiptId = old.receipt_id;
   if (p.split === "itemised" && p.items?.length) {
     if (!receiptId) { const { data: rc } = await sb.from("receipts").insert({ trip_id: p.tripId, merchant: p.merchant, date: p.date, subtotal_minor: amountMinor, total_minor: amountMinor, currency: p.currency, image_path: p.receiptImagePath || null, created_by: user.id }).select("id").single(); receiptId = rc?.id || null; }
@@ -76,7 +78,7 @@ export async function updateExpense(expenseId: string, raw: ExpenseInput) {
   if (error) throw new Error(error.message);
   await sb.from("expense_shares").delete().eq("expense_id", id);
   await sb.from("expense_shares").insert(Object.entries(shares).filter(([, v]) => v > 0).map(([uid, v]) => ({ expense_id: id, trip_id: p.tripId, user_id: uid, share_minor: v })));
-  const who = b.members.find(m => m.user_id === user.id)?.profile.name || "Someone";
+  const who = b.everyone.find(m => m.user_id === user.id)?.profile.name || "Someone";
   await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Edited ${p.merchant} expense (now ${fmtMoney(amountMinor, p.currency)}).` });
   await sb.from("notifications").insert({ trip_id: p.tripId, icon: "✏️", text: `${who} edited the ${p.merchant} expense.`, link: { screen: "expense", id } });
   revalidatePath(`/t/${p.tripId}`, "layout");
@@ -94,7 +96,7 @@ export async function deleteExpense(form: FormData) {
   const { error } = await sb.from("expenses").delete().eq("id", e.id);
   if (error) redirect(`/t/${p.tripId}/money/${e.id}?error=${encodeURIComponent(error.message)}`);
   if (e.receipt_id) { await sb.from("receipt_items").delete().eq("receipt_id", e.receipt_id); await sb.from("receipts").delete().eq("id", e.receipt_id); }
-  const who = b.members.find(m => m.user_id === user.id)?.profile.name || "Someone";
+  const who = b.everyone.find(m => m.user_id === user.id)?.profile.name || "Someone";
   await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Deleted the ${e.merchant} expense (${fmtMoney(e.amount_minor, e.currency)}).` });
   await sb.from("notifications").insert({ trip_id: p.tripId, icon: "🗑️", text: `${who} deleted the ${e.merchant} expense.`, link: { screen: "money", id: "expenses" } });
   revalidatePath(`/t/${p.tripId}`, "layout"); redirect(`/t/${p.tripId}/money?tab=expenses&deleted=1`);
@@ -142,7 +144,7 @@ export async function markPaid(form: FormData) {
   const b = await loadTrip(p.tripId); if (!b) redirect("/trips");
   const pay = plan(b)[p.index]; if (!pay) redirect(`/t/${p.tripId}/money/settle`);
   await sb.from("settlements").insert({ trip_id: p.tripId, from_user: pay.fromUserId, to_user: pay.toUserId, amount_minor: pay.amountMinor, note: "Marked paid in OneTRIP", status: "paid", created_by: user.id });
-  const n = (id: string) => b.members.find(m => m.user_id === id)?.profile.name || "";
+  const n = (id: string) => b.everyone.find(m => m.user_id === id)?.profile.name || "";
   await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Marked ${n(pay.fromUserId)} → ${n(pay.toUserId)} ${fmtMoney(pay.amountMinor, b.trip.base_currency)} as paid.` });
   await sb.from("notifications").insert({ trip_id: p.tripId, icon: "💸", text: `${n(pay.fromUserId)} paid ${n(pay.toUserId)} ${fmtMoney(pay.amountMinor, b.trip.base_currency)}.`, link: { screen: "money", id: "balances" } });
   revalidatePath(`/t/${p.tripId}`, "layout"); redirect(`/t/${p.tripId}/money/settle`);

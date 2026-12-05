@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui";
 
 export default async function BookingDetail({ params }: { params: Promise<{ tripId: string; bookingId: string }> }) {
   const { tripId, bookingId } = await params; const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const bk = b.bookings.find(x => x.id === bookingId); if (!bk) notFound(); const base = `/t/${tripId}`; const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  const bk = b.bookings.find(x => x.id === bookingId); if (!bk) notFound(); const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const items = b.items.filter(i => i.booking_id === bk.id); const doc = b.documents.find(d => d.id === bk.document_id); const exp = b.expenses.find(e => e.booking_id === bk.id);
   return (
     <div className="mx-auto max-w-[600px]">

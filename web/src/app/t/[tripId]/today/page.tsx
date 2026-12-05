@@ -13,7 +13,7 @@ export default async function Today({ params }: { params: Promise<{ tripId: stri
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]);
   if (!b) notFound();
   const now = demoNow(b.trip); const { day, current, next, later } = nowSlots(b, now); const base = `/t/${tripId}`;
-  const rc = b.members.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
+  const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const spent = spentBase(b), bud = budgetBase(b);
   const openForMe = b.decisions.filter(d => d.status !== "confirmed" && !b.votes.some(v => v.decision_id === d.id && v.user_id === user?.id));
   const balanceText = myBalanceText(b, user?.id, rc, t) || t("home.settled");

@@ -14,7 +14,7 @@ const Found = z.object({ name: z.string().max(120), lat: z.number().finite(), ln
 async function editor(tripId: string) {
   const user = await currentUser(); if (!user) throw new Error("Please sign in again");
   const [b, sb] = await Promise.all([loadTrip(tripId), supabaseServer()]); if (!b) throw new Error("Trip not found");
-  const me = b.members.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can change saved places");
+  const me = b.everyone.find(m => m.user_id === user.id); if (!me || !["owner", "admin", "traveller"].includes(me.role)) throw new Error("Only travellers can change saved places");
   return { user, me, b, sb };
 }
 

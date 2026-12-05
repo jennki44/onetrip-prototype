@@ -39,17 +39,30 @@ export const loadTrip = cache(async (tripId: string): Promise<TripBundle | null>
     else (itemPhotos[d.linked_id as string] ||= []).push(ph);
   });
   const pmap = new Map((profiles || []).map(p => [p.id, p]));
+  const everyone = (members.data || []).map(m => ({ ...m, profile: pmap.get(m.user_id) || { id: m.user_id, name: "Traveller", initials: "?", color: "#8A949C", locale: "en", reporting_currency: null, created_at: "" } }));
   return {
-    trip: trip.data, days: days.data || [], members: (members.data || []).map(m => ({ ...m, profile: pmap.get(m.user_id) || { id: m.user_id, name: "Traveller", initials: "?", color: "#8A949C", locale: "en", reporting_currency: null, created_at: "" } })),
+    trip: trip.data, days: days.data || [], everyone, members: everyone.filter(m => !m.left_at),
     places: places.data || [], items: items.data || [], bookings: bookings.data || [], decisions: decisions.data || [], options: options.data || [], votes: votes.data || [],
     expenses: expenses.data || [], shares: shares.data || [], settlements: settlements.data || [], notifications: (notifications.data || []).reverse(), activity: (activity.data || []).reverse(), notes: notes.data || [], documents: (documents.data || []).reverse(), itemPhotos, tripPhotos,
   };
 });
 
-export async function myTrips() {
+export async function myTrips({ photos = true }: { photos?: boolean } = {}) {
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser(); if (!user) return [];
   // Only this user's own memberships — members can read the whole member list of a trip, so filter explicitly.
   const { data } = (await sb.from("trip_members").select("role, trips(*)").eq("user_id", user.id).order("joined_at", { ascending: false })) as unknown as { data: { role: TripMember["role"]; trips: TripBundle["trip"] | null }[] | null };
-  return (data || []).filter(r => r.trips).map(r => ({ role: r.role, trip: r.trips as TripBundle["trip"] }));
+  const rows = (data || []).filter(r => r.trips).map(r => ({ role: r.role, trip: r.trips as TripBundle["trip"], photo: null as string | null }));
+  if (!rows.length || !photos) return rows;
+  // Card picture = each trip's first photo (oldest), as a link that lasts an hour. One query for all trips.
+  const { data: docs } = await sb.from("documents").select("trip_id, storage_path, created_at").in("trip_id", rows.map(r => r.trip.id)).eq("category", "Photos").not("storage_path", "is", null).order("created_at", { ascending: true }).limit(2000);
+  const first = new Map<string, string>();
+  for (const d of (docs || []) as { trip_id: string; storage_path: string }[]) if (!first.has(d.trip_id)) first.set(d.trip_id, d.storage_path);
+  if (first.size) {
+    const paths = [...first.values()];
+    const { data: signed } = await sb.storage.from("documents").createSignedUrls(paths, 3600);
+    const url = new Map((signed || []).map((x, i) => [paths[i], x.signedUrl] as const));
+    for (const r of rows) { const p = first.get(r.trip.id); if (p && url.get(p)) r.photo = url.get(p) as string; }
+  }
+  return rows;
 }

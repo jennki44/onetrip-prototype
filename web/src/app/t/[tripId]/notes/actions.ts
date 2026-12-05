@@ -8,7 +8,7 @@ import { loadTrip } from "@/lib/trip/load";
 async function editor(tripId: string) {
   const user = await currentUser(); if (!user) throw new Error("Please sign in again");
   const [b, sb] = await Promise.all([loadTrip(tripId), supabaseServer()]); if (!b) throw new Error("Trip not found");
-  if (!["owner", "admin", "traveller"].includes(b.members.find(m => m.user_id === user.id)?.role || "")) throw new Error("Only travellers can change notes");
+  if (!["owner", "admin", "traveller"].includes(b.everyone.find(m => m.user_id === user.id)?.role || "")) throw new Error("Only travellers can change notes");
   return { user, b, sb };
 }
 const clip = (s: string) => `${s.slice(0, 60)}${s.length > 60 ? "…" : ""}`;

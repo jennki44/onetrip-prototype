@@ -13,7 +13,7 @@ const toText = (minor: number | null | undefined, cur: string) => (minor == null
 export default async function Budget({ params, searchParams }: { params: Promise<{ tripId: string }>; searchParams: Promise<{ saved?: string; error?: string; list?: string }> }) {
   const [{ tripId }, sp] = await Promise.all([params, searchParams]);
   const [b, { t }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]); if (!b) notFound();
-  const base = `/t/${tripId}`; const role = b.members.find(m => m.user_id === user?.id)?.role || ""; const canManage = ["owner", "admin"].includes(role);
+  const base = `/t/${tripId}`; const role = b.everyone.find(m => m.user_id === user?.id)?.role || ""; const canManage = ["owner", "admin"].includes(role);
   const home = b.trip.home_currency; const cats = b.trip.budget_categories || {};
   // Show saved categories first, then any category an expense uses that is somehow missing from the list.
   const names = [...Object.keys(cats), ...[...new Set(b.expenses.map(e => e.category))].filter(c => !(c in cats))];
