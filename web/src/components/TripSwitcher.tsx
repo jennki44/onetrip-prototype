@@ -9,7 +9,7 @@ export async function TripSwitcher({ trip, extra }: { trip: Trip; extra: string 
   const others = trips.filter(r => r.trip.id !== trip.id).slice(0, 5);
   return (
     <details className="relative">
-      <summary aria-label={t("trips.switchTitle")} className="eyebrow inline-flex min-h-[32px] cursor-pointer list-none items-center gap-1 rounded-full [&::-webkit-details-marker]:hidden">
+      <summary aria-label={t("trips.switchTitle")} className="tap eyebrow inline-flex min-h-[32px] cursor-pointer list-none items-center gap-1 rounded-full [&::-webkit-details-marker]:hidden">
         <span>{trip.emoji} {trip.name}{extra}</span><span aria-hidden className="text-[0.75rem]">▾</span>
       </summary>
       <div className="absolute left-0 z-30 mt-2 w-72 max-w-[85vw] overflow-hidden rounded-2xl border-2 border-line bg-surface shadow-lift">

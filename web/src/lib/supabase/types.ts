@@ -28,6 +28,7 @@ export interface Settlement { id: string; trip_id: string; from_user: string; to
 export interface ActivityLog { id: string; trip_id: string; user_id: string | null; text: string; created_at: string }
 export interface Notification { id: string; trip_id: string; icon: string | null; text: string; link: Record<string, unknown> | null; read_by: string[]; created_at: string }
 export interface Note { id: string; trip_id: string; user_id: string | null; item_id: string | null; text: string; created_at: string; pinned?: boolean }
+export interface TripFilmRow { trip_id: string; theme: "full" | "sights" | "meals" | "moments"; title: string | null; music: string; hidden: string[]; picked: string[]; updated_by: string | null; updated_at: string }
 
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 export interface Database {
@@ -36,7 +37,7 @@ export interface Database {
       profiles: Table<Profile>; trips: Table<Trip>; trip_members: Table<TripMember>; trip_days: Table<TripDay>; places: Table<Place>; documents: Table<Document>;
       bookings: Table<Booking>; decisions: Table<Decision>; decision_options: Table<DecisionOption>; votes: Table<Vote>; itinerary_items: Table<ItineraryItem>;
       receipts: Table<Receipt>; receipt_items: Table<ReceiptItem>; expenses: Table<Expense>; expense_shares: Table<ExpenseShare>; settlements: Table<Settlement>;
-      activity_log: Table<ActivityLog>; notifications: Table<Notification>; notes: Table<Note>;
+      activity_log: Table<ActivityLog>; notifications: Table<Notification>; notes: Table<Note>; trip_films: Table<TripFilmRow>;
     };
     Views: Record<string, never>;
     Functions: {

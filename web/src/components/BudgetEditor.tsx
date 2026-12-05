@@ -22,7 +22,7 @@ export function BudgetEditor({ currency, total, rows: initial }: { currency: str
               <div className="flex items-center gap-2">
                 <span className="text-[1.3rem]">{catEmoji(r.name)}</span>
                 {r.locked ? <span className="min-w-0 flex-1 font-bold">{catLabel(t, r.name)}</span> : <input value={r.name} maxLength={24} onChange={e => set(k, { name: e.target.value })} placeholder={t("budget.newName")} aria-label={t("budget.newName")} className="input min-w-0 flex-1 py-2" />}
-                {!r.locked && (r.used === 0 ? <button type="button" onClick={() => setRows(a => a.filter((_, i) => i !== k))} aria-label={t("budget.remove")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-3">✕</button> : <span className="shrink-0 text-[0.75rem] text-ink-3">{t("budget.inUse", { n: r.used })}</span>)}
+                {!r.locked && (r.used === 0 ? <button type="button" onClick={() => setRows(a => a.filter((_, i) => i !== k))} aria-label={t("budget.remove")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-3">✕</button> : <span className="shrink-0 text-[0.75rem] text-ink-3">{t("budget.inUse", { n: r.used })}</span>)}
               </div>
               <label className="mt-2 flex items-center gap-2 text-[0.8125rem] font-bold text-ink-2">{t("budget.amount", { cur: currency })}<input inputMode="decimal" value={r.amount} onChange={e => set(k, { amount: e.target.value })} className="input num ml-auto w-36 py-2 text-right" placeholder="0" /></label>
             </div>))}

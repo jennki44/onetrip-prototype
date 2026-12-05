@@ -186,8 +186,8 @@ export function AiPlanner() {
                   <div className="mt-1 text-[0.75rem]">{c.swapping ? `⟳ ${t("ai.swapping")}` : c.check === "pending" ? <span className="text-ink-3">📍 {t("ai.checking")}</span> : c.check === "found" ? <span className="text-ink-2">📍 {c.place?.address || c.place?.area || c.place?.name}</span> : <span className="font-bold text-warn">⚠️ {t("ai.noAddress")}</span>}</div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <button type="button" onClick={() => toggle(c)} aria-pressed={c.keep} aria-label={c.keep ? t("ai.remove") : t("ai.keep")} className={`h-10 w-10 rounded-full text-[1.125rem] font-extrabold ${c.keep ? "bg-teal text-white" : "border-2 border-line"}`}>{c.keep ? "✓" : "✕"}</button>
-                  <button type="button" disabled={c.swapping} onClick={() => swap(d, c)} aria-label={t("ai.swap")} className="h-10 w-10 rounded-full border-2 border-line text-[1.125rem] disabled:opacity-50">⟳</button>
+                  <button type="button" onClick={() => toggle(c)} aria-pressed={c.keep} aria-label={c.keep ? t("ai.remove") : t("ai.keep")} className={`h-11 w-11 rounded-full text-[1.125rem] font-extrabold ${c.keep ? "bg-teal-btn text-teal-btn-ink" : "border-2 border-line"}`}>{c.keep ? "✓" : "✕"}</button>
+                  <button type="button" disabled={c.swapping} onClick={() => swap(d, c)} aria-label={t("ai.swap")} className="h-11 w-11 rounded-full border-2 border-line text-[1.125rem] disabled:opacity-50">⟳</button>
                 </div>
               </div>
             ))}

@@ -30,7 +30,7 @@ export function InstallTip() {
 
   return (
     <div className="card flex flex-col gap-2 border-2 border-teal p-4" role="note">
-      <div className="flex items-start justify-between gap-2"><b className="text-[1rem]">📲 {t("install.title")}</b><button type="button" onClick={dismiss} aria-label={t("install.dismiss")} className="text-[1.125rem] text-ink-3">✕</button></div>
+      <div className="flex items-start justify-between gap-2"><b className="text-[1rem]">📲 {t("install.title")}</b><button type="button" onClick={dismiss} aria-label={t("install.dismiss")} className="-m-2.5 flex h-11 w-11 shrink-0 items-center justify-center text-[1.125rem] text-ink-3">✕</button></div>
       {kind === "ios" ? (
         <ol className="flex flex-col gap-1.5 text-[0.9375rem]">
           <li>1. {t("install.ios1")} <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-bold">⬆️ {t("install.share")}</span></li>

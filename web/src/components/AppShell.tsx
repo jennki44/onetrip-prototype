@@ -21,10 +21,10 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 const TABS = [
   { key: "today", path: "", color: "#f2b705", ink: "#17302f" },
-  { key: "plan", path: "/plan", color: "var(--teal)", ink: "#fff" },
-  { key: "map", path: "/map", color: "#2b8fd6", ink: "#fff" },
-  { key: "money", path: "/money", color: "#22a35d", ink: "#fff" },
-  { key: "more", path: "/more", color: "#7c5cff", ink: "#fff" },
+  { key: "plan", path: "/plan", color: "var(--teal-btn)", ink: "var(--teal-btn-ink)" },
+  { key: "map", path: "/map", color: "#257ab6", ink: "#fff" },
+  { key: "money", path: "/money", color: "#197a46", ink: "#fff" },
+  { key: "more", path: "/more", color: "#6a4ae8", ink: "#fff" },
 ];
 
 export function AppShell({ tripId, children }: { tripId: string; children: React.ReactNode }) {
@@ -43,7 +43,7 @@ export function AppShell({ tripId, children }: { tripId: string; children: React
       <AiAdd tripId={tripId} open={ai} photo={photo} onPhoto={setPhoto} onClose={() => { setAi(false); setPhoto(null); }} />
       {savePlace && <SavePlace tripId={tripId} onClose={() => setSavePlace(false)} onSaved={setToast} />}
       {toast && <div role="status" className="fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-[520px] flex-wrap items-center justify-center gap-2 rounded-2xl bg-good-soft p-3 text-center font-bold"><span>✅ {toast}</span>{snapped && <SaveToPhone files={[snapped]} label={t("photoSave.save")} />}</div>}
-      <button aria-label={t("nav.add")} onClick={() => setAdd(true)} className="fixed right-4 z-30 flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full bg-coral text-[1.9rem] font-light text-white shadow-[0_8px_22px_rgba(255,107,74,.45)] md:right-8" style={{ bottom: "calc(5.4rem + env(safe-area-inset-bottom))" }}>+</button>
+      <button aria-label={t("nav.add")} onClick={() => setAdd(true)} className="fixed right-4 z-30 flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full bg-coral text-[1.9rem] font-bold text-[#17302f] shadow-[0_8px_22px_rgba(255,107,74,.45)] md:right-8" style={{ bottom: "calc(5.4rem + env(safe-area-inset-bottom))" }}>+</button>
       <nav aria-label="Main" className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 items-stretch border-t-2 border-line bg-surface px-1 pt-1.5" style={{ paddingBottom: "calc(0.4rem + env(safe-area-inset-bottom))" }}>
         {TABS.map(tab => { const on = active(tab.path); return (
           <Link key={tab.key} href={base + tab.path} aria-current={on ? "page" : undefined} className={`tab ${on ? "on" : ""}`} style={{ "--tab": tab.color, "--tab-ink": tab.ink } as React.CSSProperties}>

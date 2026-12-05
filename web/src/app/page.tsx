@@ -23,7 +23,7 @@ export default async function Welcome() {
       </div>
       <div className="mb-6 flex flex-wrap gap-1.5">
         {fragments.map(f => <span key={f} className="rounded-full border border-line bg-surface px-2.5 py-1 text-[0.75rem] text-ink-3 line-through">{f}</span>)}
-        <span className="rounded-full bg-teal px-2.5 py-1 text-[0.75rem] font-extrabold text-white">OneTRIP</span>
+        <span className="rounded-full bg-teal-btn px-2.5 py-1 text-[0.75rem] font-extrabold text-teal-btn-ink">OneTRIP</span>
       </div>
       <div className="flex flex-col gap-3">
         <Link href="/signin?next=/new" className="btn btn-sun w-full py-4 text-[1rem]">{t("welcome.create")}</Link>

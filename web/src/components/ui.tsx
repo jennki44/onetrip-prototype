@@ -20,7 +20,7 @@ export function Eyebrow({ children, action }: { children: React.ReactNode; actio
   return (
     <div className="eyebrow mb-2 flex items-center justify-between">
       <span>{children}</span>
-      {action && <Link href={action.href} className="normal-case tracking-normal text-[0.8125rem] font-extrabold text-teal-text">{action.label} ›</Link>}
+      {action && <Link href={action.href} className="tap normal-case tracking-normal text-[0.8125rem] font-extrabold text-teal-text">{action.label} ›</Link>}
     </div>
   );
 }

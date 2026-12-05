@@ -68,9 +68,9 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
         <div>
           <TripSwitcher trip={b.trip} extra={` · ${b.members.length} ${t("common.travellers")}`} />
           <h1 className="text-[1.75rem] leading-tight">{b.trip.destination.split(",")[0]}</h1>
-          <p className="text-[0.9063rem] text-ink-2"><Link href={`${base}/settings/trip`} className="underline decoration-dotted underline-offset-4">{dateRange(b.trip, locale)}</Link>{!before && !after ? ` · ${t("common.day")} ${day} ${t("common.of")} ${total}${dayInfo?.theme ? ` · ${dayInfo.theme}` : ""}` : before ? ` · ${t("ui.startsIn", { n: Math.ceil((new Date(b.trip.start_date + "T00:00:00").getTime() - now.getTime()) / 86400000) })}` : ` · ${t("ui.completed")}`}</p>
+          <p className="text-[0.9063rem] text-ink-2"><Link href={`${base}/settings/trip`} className="tap underline decoration-dotted underline-offset-4">{dateRange(b.trip, locale)}</Link>{!before && !after ? ` · ${t("common.day")} ${day} ${t("common.of")} ${total}${dayInfo?.theme ? ` · ${dayInfo.theme}` : ""}` : before ? ` · ${t("ui.startsIn", { n: Math.ceil((new Date(b.trip.start_date + "T00:00:00").getTime() - now.getTime()) / 86400000) })}` : ` · ${t("ui.completed")}`}</p>
         </div>
-        <Link href={`${base}/travellers`}><Avatars people={b.members.map(m => m.profile)} /></Link>
+        <Link href={`${base}/travellers`} className="tap inline-block"><Avatars people={b.members.map(m => m.profile)} /></Link>
       </div>
       {!before && !after && canEdit && <label htmlFor={SNAP_INPUT} className="btn btn-teal mb-4 flex w-full cursor-pointer items-center justify-center gap-2 py-4 text-[1.0625rem]">📷 {t("ai.snapBig")}</label>}
 
@@ -125,7 +125,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
               {checks.slice(0, 5).map((c, k) => <Link key={k} href={c.link} className="flex items-center gap-3 px-4 py-3"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--${c.tone})` }} /><span className="min-w-0 flex-1 truncate text-[0.9063rem] font-semibold">{c.text}</span><span className="text-ink-3">›</span></Link>)}
             </div>
           </section>
-          {b.notes.some(n => n.pinned) && <section className="mt-5"><div className="flex items-center justify-between"><Eyebrow>📌 {t("notes.pinned")}</Eyebrow><Link href={`${base}/notes`} className="text-[0.8125rem] font-extrabold text-teal">{t("notes.all", { n: b.notes.length })} ›</Link></div><div className="card divide-y divide-line-2 p-0">{b.notes.filter(n => n.pinned).map(n => <div key={n.id} className="whitespace-pre-wrap px-4 py-3 text-[0.9063rem]">📝 {n.text}</div>)}</div></section>}
+          {b.notes.some(n => n.pinned) && <section className="mt-5"><div className="flex items-center justify-between"><Eyebrow>📌 {t("notes.pinned")}</Eyebrow><Link href={`${base}/notes`} className="tap text-[0.8125rem] font-extrabold text-teal-text">{t("notes.all", { n: b.notes.length })} ›</Link></div><div className="card divide-y divide-line-2 p-0">{b.notes.filter(n => n.pinned).map(n => <div key={n.id} className="whitespace-pre-wrap px-4 py-3 text-[0.9063rem]">📝 {n.text}</div>)}</div></section>}
         </div>
       </div>
     </div>
