@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { myTrips } from "@/lib/trip/load";
 import { getT } from "@/lib/i18n/server";
-import { dateRange } from "@/lib/trip/derive";
+import { currentDay, dateRange, dayCount } from "@/lib/trip/derive";
 import { LangSwitch } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { UserMenu } from "@/components/UserMenu";
@@ -9,13 +9,16 @@ import { InstallTip } from "@/components/InstallTip";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/supabase/types";
 import { demoNow } from "@/lib/trip/clock";
-import { groupTrips } from "@/lib/trip/sections";
+import { daysUntil, groupTrips } from "@/lib/trip/sections";
 import { TripSections, type TripSection } from "@/components/TripSections";
 
 export default async function Trips({ searchParams }: { searchParams: Promise<{ deleted?: string; left?: string }> }) {
   const sp = await searchParams;
   const [trips, { t, locale }, user, sb] = await Promise.all([myTrips(), getT(), currentUser(), supabaseServer()]);
   const { data: profile } = (user ? await sb.from("profiles").select("name, initials, color").eq("id", user.id).maybeSingle() : { data: null }) as { data: Pick<Profile, "name" | "initials" | "color"> | null };
+  const g = groupTrips(trips.map(r => ({ ...r, now: demoNow(r.trip) })));
+  // "in 15 days" / "in 3 months": the countdown on Coming up cards and under the title.
+  const when = (r: (typeof g.upcoming)[number]) => { const n = daysUntil(r.trip, r.now); return n == null ? null : n <= 1 ? t("trips.tomorrow") : n < 60 ? t("trips.inDays", { n }) : t("trips.inMonths", { n: Math.round(n / 30) }); };
   return (
     <div className="mx-auto w-full max-w-[640px] px-5 pt-8">
       <div className="mb-4 flex items-center justify-between"><Logo size={40} href={null} /><div className="flex items-center gap-2"><LangSwitch />{profile && <UserMenu profile={profile} next="/trips" />}</div></div>
@@ -29,16 +32,18 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
           <InstallTip />
         </div>
       ) : <>
-      <h1 className="mb-4 text-[1.75rem]">{t("trips.title")}</h1>
+            {(() => {
+        const next = g.upcoming[0] ? when(g.upcoming[0]) : null;
+        return <div className="mb-4"><h1 className="text-[1.75rem]">{t("trips.title")}</h1><p className="text-ink-2">{trips.length === 1 ? t("trips.countOne") : t("trips.count", { n: trips.length })}{next ? ` · ${t("trips.next", { when: next })}` : ""}</p></div>;
+      })()}
       {sp.deleted && <p role="status" className="mb-3 rounded-2xl bg-good-soft p-3 font-bold">✅ {t("trips.deleted", { name: sp.deleted })}</p>}
       {sp.left && <p role="status" className="mb-3 rounded-2xl bg-good-soft p-3 font-bold">👋 {t("trips.left", { name: sp.left })}</p>}
       {(() => {
-        const g = groupTrips(trips.map(r => ({ ...r, now: demoNow(r.trip) })));
-        const card = ({ trip, role, photo }: (typeof trips)[number], big = false) => (
+        const card = ({ trip, role, photo }: (typeof trips)[number], big = false, extra: React.ReactNode = null) => (
           <div key={trip.id} className={`card relative flex items-center gap-3 ${big ? "border-2 border-good" : ""}`}>
             <Link href={`/t/${trip.id}`} className="flex min-w-0 flex-1 items-center gap-3 transition active:scale-[.985]">
               {photo || trip.cover_url ? <img src={(photo || trip.cover_url) as string} alt="" className={`${big ? "h-20 w-20" : "h-16 w-16"} shrink-0 rounded-2xl object-cover`} /> : <span className={`flex ${big ? "h-20 w-20" : "h-16 w-16"} shrink-0 items-center justify-center rounded-2xl bg-teal-soft text-[1.875rem]`}>{trip.emoji}</span>}
-              <div className="min-w-0 flex-1"><div className="font-display text-[1.0625rem] font-bold">{trip.name}</div><div className="text-[0.8125rem] text-ink-2">{trip.destination} · {dateRange(trip, locale)}</div><span className="pill pill-teal mt-1">{t(`ui.roles.${role}`)}</span></div>
+              <div className="min-w-0 flex-1"><div className="font-display text-[1.0625rem] font-bold">{trip.name}</div><div className="text-[0.8125rem] text-ink-2">{trip.destination} · {dateRange(trip, locale)}</div><div className="mt-1 flex flex-wrap gap-1.5">{extra}<span className="pill pill-teal">{t(`ui.roles.${role}`)}</span></div></div>
             </Link>
             <details className="relative self-start">
               <summary aria-label={t("trips.menu", { name: trip.name })} className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full text-[1.25rem] font-black text-ink-2 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">⋯</summary>
@@ -53,13 +58,18 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
             </details>
           </div>
         );
+        // Each trip appears once. Empty sections are skipped by TripSections; Finished is the only one that folds.
+        const item = (r: (typeof trips)[number], node: React.ReactNode) => ({ id: r.trip.id, search: `${r.trip.name} ${r.trip.destination || ""}`, node });
         const sections: TripSection[] = [
-          ...(g.now.length ? [{ key: "now", icon: "🟢", label: t("trips.now"), count: g.now.length, pinned: true, content: g.now.map(r => card(r, true)) }] : []),
-          { key: "upcoming", icon: "🧳", label: t("trips.upcoming"), count: g.upcoming.length, content: g.upcoming.length ? g.upcoming.map(r => card(r)) : <p className="text-ink-3">—</p> },
-          { key: "done", icon: "✅", label: t("trips.done"), count: g.done.length, content: g.done.length ? g.done.map(r => card(r)) : <p className="text-ink-3">—</p> },
-          { key: "all", icon: "📚", label: t("trips.all"), count: g.all.length, content: g.all.map(r => card(r)) },
+          { key: "now", icon: "🟢", label: t("trips.now"), live: true, items: g.now.map(r => item(r, card(r, true, <span className="pill pill-good">{t("trips.dayOf", { d: Math.min(currentDay(r.trip, r.now), dayCount(r.trip)), n: dayCount(r.trip) })}</span>))) },
+          { key: "upcoming", icon: "🧳", label: t("trips.upcoming"), items: g.upcoming.map(r => { const w = when(r); return item(r, card(r, false, w ? <span className="pill pill-warn">{w}</span> : null)); }) },
+          { key: "done", icon: "✅", label: t("trips.done"), fold: true, items: g.done.map(r => item(r, card(r))) },
         ];
-        return <TripSections sections={sections} defaultOpen={g.now.length ? [] : ["upcoming"]} />;
+        const text = { showMore: t("trips.showMore", { n: "{n}" }), find: t("trips.find"), results: t("trips.results"), noMatch: t("trips.noMatch") };
+        return <>
+          {!g.now.length && !g.upcoming.length && <p className="mb-4 rounded-2xl bg-surface-2 p-3 text-ink-2">{t("trips.nothingNext")}</p>}
+          <TripSections sections={sections} text={text} total={trips.length} />
+        </>;
       })()}
       <div className="mt-5 flex gap-3"><Link href="/new" className="btn btn-sun flex-1">{t("welcome.create")}</Link><Link href="/join" className="btn btn-outline flex-1">{t("welcome.join")}</Link></div>
       <div className="mt-5"><InstallTip /></div>

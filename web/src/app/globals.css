@@ -145,11 +145,12 @@ button:disabled { opacity: 0.5; cursor: default; transform: none; }
 .navtoast { position: fixed; top: 0.75rem; left: 50%; transform: translateX(-50%); z-index: 100; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 999px; background: var(--ink); color: var(--ground); font-size: 0.85rem; font-weight: 800; box-shadow: var(--shadow-lg); animation: fadein 0.2s ease 0.4s both; }
 .navtoast::before { content: ""; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 3px solid var(--ground); border-bottom-color: transparent; animation: spin 0.7s linear infinite; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-/* Bottom tab bar: one colour per tab, the selected one fills with its colour */
+/* Bottom tab bar: neutral, one accent at a time. The selected tab gets a soft tint of its colour, a filled icon
+   (its colour mixed toward the ink so it reads in light and dark) and full-ink text; the others stay grey. */
 .tab { --tab: var(--teal); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; min-height: 3.6rem; margin: 0 0.15rem; border-radius: 1.1rem; font-size: 0.75rem; font-weight: 800; color: var(--ink-2); }
-.tab svg { width: 1.7rem; height: 1.7rem; color: var(--tab); }
-.tab.on { background: var(--tab); color: var(--tab-ink, #fff); box-shadow: 0 6px 16px color-mix(in srgb, var(--tab) 40%, transparent); }
-.tab.on svg { color: var(--tab-ink, #fff); }
+.tab svg { width: 1.7rem; height: 1.7rem; color: var(--ink-2); }
+.tab.on { background: color-mix(in srgb, var(--tab) 16%, var(--surface)); color: var(--ink); }
+.tab.on svg { color: color-mix(in srgb, var(--tab) 55%, var(--ink)); fill: color-mix(in srgb, var(--tab) 30%, transparent); }
 .tab:active { transform: scale(0.94); opacity: 1; }
 /* Text size picker */
 .tsizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }

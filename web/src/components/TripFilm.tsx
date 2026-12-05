@@ -50,6 +50,8 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [shown, setShown] = useState<Scene[]>([]);
+  // Controls fade out while the film plays untouched; any tap, mouse move, key or focus brings them back.
+  const [awake, setAwake] = useState(true); const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined); const wokeByTap = useRef(false);
   const [playSetting, setPlaySetting] = useState<FilmSetting>(start ? get(start) : EMPTY_SETTING);
 
   const listRef = useRef<Scene[]>([]); const elapsed = useRef(0); const t0 = useRef(0); const playingRef = useRef(false);
@@ -77,6 +79,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
     setProgress(tm / tot);
     raf.current = requestAnimationFrame(tick);
   }
+  function poke() { setAwake(true); clearTimeout(idleTimer.current); idleTimer.current = setTimeout(() => setAwake(false), 2500); }
   function stopPreview() { clearTimeout(prevTimer.current); setPreview(null); }
   function begin() {
     const k = curRef.current; if (!k) return;
@@ -86,7 +89,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
     const want = resolveTrack(k, settingRef.current.music);
     if (playingTrack() !== want) { startTrack(want); setLevel(0); }
     resumeAudio();
-    playingRef.current = true; t0.current = clock(); setPlaying(true);
+    playingRef.current = true; t0.current = clock(); setPlaying(true); poke();
     cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(tick);
   }
   function halt() {
@@ -154,6 +157,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
   useEffect(() => {
     keys.current = e => {
       if (!curRef.current || (e.target as HTMLElement)?.tagName === "INPUT") return;
+      poke();
       if (e.key === "Escape") { if (sheet) closeSheet(); else close(); }
       else if (sheet) return;
       else if (e.key === " ") { e.preventDefault(); if (playingRef.current) halt(); else begin(); }
@@ -161,7 +165,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
     };
   });
   useEffect(() => { const h = (e: KeyboardEvent) => keys.current(e); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
-  useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(prevTimer.current); stopTrack(); }, []);
+  useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(prevTimer.current); clearTimeout(idleTimer.current); stopTrack(); }, []);
   // Lock the page behind the player.
   useEffect(() => { if (!cur) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [cur]);
 
@@ -169,6 +173,8 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
   const plainLabel = (s: Scene) => s.kind === "chapter" ? `${dayN(s.day)} · ${s.text}` : `${dayN(s.day)} · ${s.kind === "meal" && s.meal ? t(`film.meals.${s.meal}`) + " · " : s.time ? s.time + " · " : ""}${s.text}`;
   const sc = cur && idx >= 0 ? shown[idx] : null;
   const showDay = cur !== "full";
+  const chrome = awake || !playing || ended || !!sheet;
+  const fade = `transition-opacity duration-300 ${chrome ? "opacity-100" : "pointer-events-none opacity-0"}`;
 
   function caption(s: Scene) {
     if (!cur) return null;
@@ -216,7 +222,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
       </div>
       <p className="mt-2 text-[0.8125rem] text-ink-2">{t("film.note")}</p>
 
-      {cur && <div role="dialog" aria-modal="true" aria-label={titleOf(cur)} className={`fixed inset-0 z-[70] select-none overflow-hidden bg-black text-white ${playing ? "" : "film-paused"}`}>
+      {cur && <div role="dialog" aria-modal="true" aria-label={titleOf(cur)} onPointerMove={e => { if (e.pointerType === "mouse") poke(); }} onPointerDownCapture={() => { wokeByTap.current = !chrome; poke(); }} onFocusCapture={poke} className={`fixed inset-0 z-[70] select-none overflow-hidden bg-black text-white ${playing ? "" : "film-paused"} ${chrome ? "" : "cursor-none"}`}>
         {layers.map((l, i) => l && <div key={l.key} className={`absolute inset-0 transition-opacity duration-[900ms] ${front === i ? "opacity-100" : "opacity-0"}`}>
           <img src={l.photo} alt="" className="film-kb h-full w-full object-cover" style={{ animationName: l.anim, animationDuration: `${l.dur}s` }} /></div>)}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent via-30% to-black/75" />
@@ -224,15 +230,15 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
         {!playing && !sheet && <div className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-black/55 text-[1.875rem]">▶</span></div>}
         {ended && <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-[0.9375rem] font-bold">{t("film.ended")}</div>}
         <button type="button" aria-label={t("film.prev")} onClick={() => seek(-1)} className="absolute bottom-20 left-0 top-20 w-[28%]" />
-        <button type="button" aria-label={t("film.pause")} onClick={() => (playing ? halt() : begin())} className="absolute bottom-20 left-[28%] right-[28%] top-20" />
+        <button type="button" aria-label={t("film.pause")} onClick={() => { if (wokeByTap.current) { wokeByTap.current = false; return; } if (playing) halt(); else begin(); }} className="absolute bottom-20 left-[28%] right-[28%] top-20" />
         <button type="button" aria-label={t("film.next")} onClick={() => seek(1)} className="absolute bottom-20 right-0 top-20 w-[28%]" />
         <div className="absolute inset-x-3 top-3 mx-auto max-w-[640px]">
           <div className="h-[3px] overflow-hidden rounded bg-white/25"><div ref={progRef} className="h-full w-0 bg-white" /></div>
-          <div className="mt-2.5 flex items-center gap-2"><span className="min-w-0 flex-1 truncate text-[0.8125rem] font-bold [text-shadow:0_1px_6px_#000]">{icon(cur)} {titleOf(cur, playSetting)} · {fmtDur(totalSecs(shown))}</span>
+          <div className={`mt-2.5 flex items-center gap-2 ${fade}`}><span className="min-w-0 flex-1 truncate text-[0.8125rem] font-bold [text-shadow:0_1px_6px_#000]">{icon(cur)} {titleOf(cur, playSetting)} · {fmtDur(totalSecs(shown))}</span>
             <button type="button" onClick={toggleMute} aria-label={muted ? t("film.unmute") : t("film.mute")} className="h-11 w-11 rounded-full bg-black/50 text-[1.125rem]">{muted ? "🔇" : "🔊"}</button>
             <button type="button" onClick={close} aria-label={t("film.close")} className="h-11 w-11 rounded-full bg-black/50 text-[1.25rem]">✕</button></div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3"><div className="mx-auto flex max-w-[640px] gap-2">
+        <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 ${fade}`}><div className="mx-auto flex max-w-[640px] gap-2">
           {canEdit && <button type="button" onClick={() => openSheet("edit")} className="h-12 flex-1 rounded-2xl bg-white/15 font-extrabold backdrop-blur">{t("film.edit")}</button>}
           <button type="button" onClick={() => open(cur, settingRef.current)} className="h-12 flex-1 rounded-2xl bg-white/15 font-extrabold backdrop-blur">{t("film.replay")}</button>
           <button type="button" onClick={() => openSheet("share")} className="h-12 flex-1 rounded-2xl bg-sun font-extrabold text-[#17302f]">{t("film.share")}</button>

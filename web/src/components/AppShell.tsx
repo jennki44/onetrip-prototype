@@ -11,7 +11,7 @@ import { SavePlace } from "./SavePlace";
 /** Any button can open the ✨ quick add sheet by dispatching this event. */
 export const AI_QUICK_EVENT = "onetrip:ai-quick";
 
-/* Line icons (24px grid), one colour per tab. Emoji stay for content, not for navigation. */
+/* Line icons (24px grid). The bar is neutral; only the selected tab shows its own colour. Emoji stay for content, not for navigation. */
 const ICONS: Record<string, React.ReactNode> = {
   today: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></svg>,
   plan: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3" /></svg>,
@@ -20,11 +20,11 @@ const ICONS: Record<string, React.ReactNode> = {
   more: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
 };
 const TABS = [
-  { key: "today", path: "", color: "#f2b705", ink: "#17302f" },
-  { key: "plan", path: "/plan", color: "var(--teal-btn)", ink: "var(--teal-btn-ink)" },
-  { key: "map", path: "/map", color: "#257ab6", ink: "#fff" },
-  { key: "money", path: "/money", color: "#197a46", ink: "#fff" },
-  { key: "more", path: "/more", color: "#6a4ae8", ink: "#fff" },
+  { key: "today", path: "", color: "#f2b705" },
+  { key: "plan", path: "/plan", color: "var(--teal)" },
+  { key: "map", path: "/map", color: "#2b8fd6" },
+  { key: "money", path: "/money", color: "#22a35d" },
+  { key: "more", path: "/more", color: "#7c5cff" },
 ];
 
 export function AppShell({ tripId, children }: { tripId: string; children: React.ReactNode }) {
@@ -35,7 +35,8 @@ export function AppShell({ tripId, children }: { tripId: string; children: React
   const active = (p: string) => (p === "" ? path === base || path.startsWith(`${base}/today`) || path.startsWith(`${base}/travel`) : path.startsWith(base + p));
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[640px] flex-col md:max-w-[1120px]">
-      <main className="flex-1 px-4 pb-32 pt-4 md:px-9 md:pt-7">{children}</main>
+      {/* Bottom space = tab bar + the floating + button + a gap, so the last card can always scroll clear of both. */}
+      <main className="flex-1 px-4 pt-4 md:px-9 md:pt-7" style={{ paddingBottom: "calc(10.5rem + env(safe-area-inset-bottom))" }}>{children}</main>
       {/* The one camera input: any <label htmlFor={SNAP_INPUT}> opens it; the photo then goes to "Use this photo for…". */}
       <input id={SNAP_INPUT} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files?.[0] || null; e.target.value = ""; if (!f) return; if (!PHOTO_TYPES.includes(f.type) || f.size > 15 * 1024 * 1024) { setPhotoErr(true); return; } setPhotoErr(false); setChoosing(f); }} />
       {photoErr && <div role="alert" onClick={() => setPhotoErr(false)} className="fixed inset-x-4 top-4 z-50 rounded-2xl bg-bad-soft p-3 font-bold text-bad">{t("snap.badFile")}</div>}
@@ -46,7 +47,7 @@ export function AppShell({ tripId, children }: { tripId: string; children: React
       <button aria-label={t("nav.add")} onClick={() => setAdd(true)} className="fixed right-4 z-30 flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full bg-coral text-[1.9rem] font-bold text-[#17302f] shadow-[0_8px_22px_rgba(255,107,74,.45)] md:right-8" style={{ bottom: "calc(5.4rem + env(safe-area-inset-bottom))" }}>+</button>
       <nav aria-label="Main" className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-5 items-stretch border-t-2 border-line bg-surface px-1 pt-1.5" style={{ paddingBottom: "calc(0.4rem + env(safe-area-inset-bottom))" }}>
         {TABS.map(tab => { const on = active(tab.path); return (
-          <Link key={tab.key} href={base + tab.path} aria-current={on ? "page" : undefined} className={`tab ${on ? "on" : ""}`} style={{ "--tab": tab.color, "--tab-ink": tab.ink } as React.CSSProperties}>
+          <Link key={tab.key} href={base + tab.path} aria-current={on ? "page" : undefined} className={`tab ${on ? "on" : ""}`} style={{ "--tab": tab.color } as React.CSSProperties}>
             {ICONS[tab.key]}<span>{t(`nav.${tab.key}`)}</span>
           </Link>); })}
       </nav>
