@@ -111,9 +111,30 @@ const STYLE: Record<TrackId, Style> = {
     } },
 };
 
+/* iPhone: Web Audio is silenced by the ring/silent switch, but media (like a video) is not.
+   Ask for "playback" (Safari 17+), and keep a silent <audio> loop running while the film plays (older iOS),
+   so the film's music plays like a video's sound. Both must start inside a tap. */
+let keepAlive: HTMLAudioElement | null = null;
+function silentWav() {
+  const n = 4000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function asMedia() {
+  try { const nav = navigator as Navigator & { audioSession?: { type: string } }; if (nav.audioSession) nav.audioSession.type = "playback"; } catch { /* not supported */ }
+  try {
+    if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute("playsinline", ""); }
+    void keepAlive.play().catch(() => { /* blocked outside a tap: Web Audio still plays when the switch is off */ });
+  } catch { /* no media element */ }
+}
+const quietMedia = () => { keepAlive?.pause(); };
+
 /** Start a track from its first bar (volume starts at 0; call setLevel to fade in). Returns false if audio isn't available. */
 export function startTrack(id: TrackId | null): boolean {
   stopTrack(); if (!id) return false;
+  asMedia();
   try { ac ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)(); } catch { return false; }
   if (ac.state === "suspended") void ac.resume();
   const S = STYLE[id], stepDur = 60 / TRACK_BPM[id] / 4; current = id; baseVol = S.vol;
@@ -134,12 +155,12 @@ export function startTrack(id: TrackId | null): boolean {
   return true;
 }
 export function stopTrack() {
-  clearInterval(loop); current = null;
+  clearInterval(loop); current = null; quietMedia();
   if (master && ac) { const m = master; m.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => { try { m.disconnect(); } catch { /* already gone */ } }, 400); }
   master = null;
 }
 /** Volume 0..1 of the track's own level (used for fades and mute). */
 export function setLevel(x: number) { if (master && ac) master.gain.setTargetAtTime(baseVol * Math.max(0, Math.min(1, x)), ac.currentTime, 0.08); }
 export const playingTrack = () => current;
-export function pauseAudio() { if (ac?.state === "running") void ac.suspend(); }
-export function resumeAudio() { if (ac?.state === "suspended") void ac.resume(); }
+export function pauseAudio() { quietMedia(); if (ac?.state === "running") void ac.suspend(); }
+export function resumeAudio() { if (current) asMedia(); if (ac?.state === "suspended") void ac.resume(); }
