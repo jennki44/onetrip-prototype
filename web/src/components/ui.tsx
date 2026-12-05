@@ -3,7 +3,7 @@ import type { Profile } from "@/lib/supabase/types";
 
 export function Avatar({ p, size = "md" }: { p: Pick<Profile, "name" | "initials" | "color">; size?: "sm" | "md" | "lg" }) {
   const px = size === "sm" ? 24 : size === "lg" ? 44 : 32;
-  return <span className="avatar" style={{ background: p.color, width: px, height: px, fontSize: px * 0.36 }} title={p.name}>{p.initials}</span>;
+  return <span className="avatar" style={{ background: p.color, width: px, height: px, fontSize: Math.max(12, px * 0.4) }} title={p.name}>{p.initials}</span>;
 }
 export function Avatars({ people, max = 5 }: { people: Pick<Profile, "name" | "initials" | "color">[]; max?: number }) {
   return (

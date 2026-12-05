@@ -17,7 +17,7 @@ export default async function HandOver({ params, searchParams }: { params: Promi
   const others = b.members.filter(m => m.user_id !== user?.id);
   return (
     <div className="mx-auto max-w-[560px]">
-      <Link href="/trips" className="mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
+      <Link href="/trips" className="tap mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
       <h1 className="text-[1.75rem] leading-tight">👑 {t("handover.title", { name: b.trip.name })}</h1>
       {newOwner ? <>
         <p role="status" className="mt-4 rounded-2xl bg-good-soft p-3 font-bold">✅ {t("handover.done", { name: newOwner.profile.name })}</p>

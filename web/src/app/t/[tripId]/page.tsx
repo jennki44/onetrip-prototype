@@ -84,7 +84,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
               {(before ? day1 : items).map(i => (
                 <Link key={i.id} href={`${base}/plan/${i.id}`} className="flex items-center gap-3 px-4 py-3">
                   <span className="num w-[66px] shrink-0 text-[0.8125rem] font-bold text-ink-2">{fmtTime(i.start_time, locale)}</span><span>{i.emoji}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold">{itemTitle(i, locale)}</span>
+                  <span className="min-w-0 flex-1 line-clamp-2 break-words font-semibold">{itemTitle(i, locale)}</span>
                   {i.booking === "booked" && <Pill tone="good">🎟 {t("status.booked")}</Pill>}{i.booking === "needed" && <Pill tone="bad">{t("status.notBooked")}</Pill>}
                 </Link>
               ))}
@@ -122,7 +122,7 @@ export default async function TripHome({ params }: { params: Promise<{ tripId: s
           <section className="mt-5">
             <Eyebrow action={{ href: `${base}/health`, label: t("common.open") }}>{t("home.health")}</Eyebrow>
             <div className="card divide-y divide-line-2 p-0">
-              {checks.slice(0, 5).map((c, k) => <Link key={k} href={c.link} className="flex items-center gap-3 px-4 py-3"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--${c.tone})` }} /><span className="min-w-0 flex-1 truncate text-[0.9063rem] font-semibold">{c.text}</span><span className="text-ink-3">›</span></Link>)}
+              {checks.slice(0, 5).map((c, k) => <Link key={k} href={c.link} className="flex items-center gap-3 px-4 py-3"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--${c.tone})` }} /><span className="min-w-0 flex-1 line-clamp-2 break-words text-[0.9063rem] font-semibold">{c.text}</span><span className="text-ink-3">›</span></Link>)}
             </div>
           </section>
           {b.notes.some(n => n.pinned) && <section className="mt-5"><div className="flex items-center justify-between"><Eyebrow>📌 {t("notes.pinned")}</Eyebrow><Link href={`${base}/notes`} className="tap text-[0.8125rem] font-extrabold text-teal-text">{t("notes.all", { n: b.notes.length })} ›</Link></div><div className="card divide-y divide-line-2 p-0">{b.notes.filter(n => n.pinned).map(n => <div key={n.id} className="whitespace-pre-wrap px-4 py-3 text-[0.9063rem]">📝 {n.text}</div>)}</div></section>}

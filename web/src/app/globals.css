@@ -172,11 +172,13 @@ select.input { text-overflow: ellipsis; }
 .card-hero { background: var(--hero); color: var(--hero-ink); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
 .card-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); pointer-events: none; }
 .eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.9rem; padding: 0.8rem 1.3rem; border-radius: 999px; font-weight: 800; font-size: 1rem; background: var(--surface-2); color: var(--ink); transition: transform 0.1s ease; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 2.9rem; padding: 0.8rem 1.3rem; border-radius: 999px; font-weight: 800; font-size: 1rem; line-height: 1.25; text-align: center; background: var(--surface-2); color: var(--ink); transition: transform 0.1s ease; overflow-wrap: anywhere; }
+/* Buttons wrap onto a second line instead of pushing the page wider than the phone. */
 .btn:active { transform: scale(0.97); }
 .btn-sun { background: var(--sun); color: #17302f; box-shadow: 0 3px 0 var(--sun-deep); }
 .btn-teal { background: var(--teal-btn); color: var(--teal-btn-ink); box-shadow: 0 3px 0 var(--teal-deep); }
 .btn-outline { background: var(--surface); border: 2px solid var(--line); }
+.btn.text-bad { color: var(--bad); }
 .btn-ghost { background: transparent; color: var(--teal-text); }
 .btn-block { width: 100%; }
 .btn-sm { min-height: 2.75rem; padding: 0.5rem 0.95rem; font-size: 0.9rem; }
@@ -250,7 +252,7 @@ select.input { text-overflow: ellipsis; }
 .pin { --c: var(--teal); display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; border: 3px solid var(--c); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28); font-size: 18px; line-height: 1; transition: transform 0.15s ease; }
 .pin > span:first-child { transform: rotate(45deg); }
 .pin.on { transform: rotate(-45deg) scale(1.25); border-width: 4px; background: var(--sun-soft); }
-.pin-label { position: absolute; left: 50%; top: 44px; transform: rotate(45deg) translateX(-50%); transform-origin: 0 0; white-space: nowrap; font-size: 11px; font-weight: 800; color: #17302f; background: rgba(255, 255, 255, 0.92); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+.pin-label { position: absolute; left: 50%; top: 44px; transform: rotate(45deg) translateX(-50%); transform-origin: 0 0; white-space: nowrap; font-size: 12px; font-weight: 800; color: #17302f; background: rgba(255, 255, 255, 0.92); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
 .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #2b8fd6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(43, 143, 214, 0.25); }
 .map-btn { position: absolute; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 800; font-size: 0.85rem; box-shadow: var(--shadow-lg); }
 /* Look tiles: three per row on phones so all six fit */

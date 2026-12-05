@@ -16,7 +16,7 @@ export default async function DeleteTrip({ params, searchParams }: { params: Pro
   const photos = allPhotos(b);
   return (
     <div className="mx-auto max-w-[560px]">
-      <Link href="/trips" className="mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
+      <Link href="/trips" className="tap mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
       <h1 className="text-[1.75rem] leading-tight">🗑 {t("tripDel.title", { name: b.trip.name })}</h1>
       <p className="mt-1 text-ink-2">{t("tripDel.sub")}</p>
       {!owner ? <p role="alert" className="mt-4 rounded-2xl bg-bad-soft p-3 font-bold text-bad">{t("tripDel.errOwner")}</p> : <>

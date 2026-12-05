@@ -74,7 +74,7 @@ const en = {
     title: "Group decisions", sub: "Things your group still needs to decide.", needsVotes: "Needs votes", almost: "Almost decided", confirmed: "Confirmed",
     closes: "Closes {date}", decided: "Decided", empty: "Nothing to decide yet.", emptySub: "Save a restaurant or activity and ask your group to vote.", find: "Find something",
     love: "Love", good: "Good", maybe: "Maybe", no: "No", perPerson: "/person", estimated: "Estimated", stillToVote: "still to vote", everyoneVoted: "everyone voted",
-    recommendation: "Trip Brain recommendation", strongest: "{name} is currently the strongest group choice.", why: "Why", keepVoting: "Keep voting", confirmX: "Confirm {name}",
+    recommendation: "Trip Brain recommendation", strongest: "{name} is currently the strongest group choice.", why: "Why", keepVoting: "Keep voting", delete: "Delete this decision", deleteConfirm: "Delete this decision? This removes the options and everyone's votes. It can't be undone.", deleted: "Deleted “{name}”.", confirmX: "Confirm {name}",
     addedTo: "Added to {day} at {time}.", suggestAnother: "+ Suggest another option from the map",
   },
   money: {
@@ -198,7 +198,7 @@ const zhHant: Dictionary = {
     title: "小組決定", sub: "大家仲要決定嘅事。", needsVotes: "等投票", almost: "差唔多決定", confirmed: "已確認",
     closes: "{date} 截止", decided: "已決定", empty: "暫時冇嘢要決定。", emptySub: "儲存一間餐廳或者活動，叫大家投票。", find: "搵嘢做",
     love: "超鍾意", good: "好", maybe: "考慮下", no: "唔要", perPerson: "/人", estimated: "估計", stillToVote: "未投票", everyoneVoted: "全部已投票",
-    recommendation: "Trip Brain 建議", strongest: "{name} 而家係最多人支持嘅選擇。", why: "原因", keepVoting: "繼續投票", confirmX: "確認 {name}",
+    recommendation: "Trip Brain 建議", strongest: "{name} 而家係最多人支持嘅選擇。", why: "原因", keepVoting: "繼續投票", delete: "刪除呢個決定", deleteConfirm: "刪除呢個決定？所有選項同大家嘅投票都會一齊刪除，冇得復原。", deleted: "已刪除「{name}」。", confirmX: "確認 {name}",
     addedTo: "已加入 {day} {time}。", suggestAnother: "+ 喺地圖再提議一個選項",
   },
   money: {

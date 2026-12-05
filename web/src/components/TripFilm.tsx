@@ -204,7 +204,7 @@ export function TripFilm({ tripId, source, saved, editors, canEdit, meName, init
   const draftList = cur && draft ? playList(cur, draft) : [];
   return (
     <section className="mt-6">
-      <div className="eyebrow mb-2 flex items-center gap-2">{t("film.shelf")}<span className="rounded-full bg-sun px-2 py-px text-[0.6875rem] tracking-normal text-[#17302f]">{t("film.isNew")}</span></div>
+      <div className="eyebrow mb-2 flex items-center gap-2">{t("film.shelf")}<span className="rounded-full bg-sun px-2 py-px text-[0.75rem] tracking-normal text-[#17302f]">{t("film.isNew")}</span></div>
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {THEMES.map(k => {
           const n = sceneCount(all[k]), ok = n >= MIN_SCENES, photo = all[k][0]?.photo || source.poster; const canPick = !ok && k === "moments" && canEdit && pickable(source).length > 0;

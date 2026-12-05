@@ -6,8 +6,8 @@ import { currentUser } from "@/lib/supabase/server";
 import { REACT_EMOJI, dayLabel, decQuestion, decTitle, fmtTime, inCurrency, leadingOption, optionLabel, votersOf } from "@/lib/trip/derive";
 import { Bar, Empty, PageHead, Pill } from "@/components/ui";
 
-export default async function Decisions({ params }: { params: Promise<{ tripId: string }> }) {
-  const { tripId } = await params;
+export default async function Decisions({ params, searchParams }: { params: Promise<{ tripId: string }>; searchParams: Promise<{ deleted?: string }> }) {
+  const [{ tripId }, { deleted }] = await Promise.all([params, searchParams]);
   const [b, { t, locale }, user] = await Promise.all([loadTrip(tripId), getT(), currentUser()]);
   if (!b) notFound(); const base = `/t/${tripId}`; const rc = b.everyone.find(m => m.user_id === user?.id)?.profile.reporting_currency || b.trip.home_currency;
   const open = b.decisions.filter(d => d.status !== "confirmed"), done = b.decisions.filter(d => d.status === "confirmed");
@@ -15,6 +15,7 @@ export default async function Decisions({ params }: { params: Promise<{ tripId: 
   return (
     <div>
       <PageHead title={t("decisions.title")} sub={t("decisions.sub")} right={<Link href={`${base}/decisions/new`} className="btn btn-sun btn-sm">{t("ui.newBtn")}</Link>} />
+      {deleted && <p role="status" className="mb-3 rounded-2xl bg-good-soft p-3 font-bold">✅ {t("decisions.deleted", { name: deleted })}</p>}
       {open.length ? <div className="flex flex-col gap-3 md:grid md:grid-cols-2">{open.map(d => { const n = votersOf(b, d).size; const opts = b.options.filter(o => o.decision_id === d.id); const lead = leadingOption(b, d); const mine = b.votes.some(v => v.decision_id === d.id && v.user_id === user?.id); const est = opts.map(o => o.est_pp_minor); return (
         <Link key={d.id} href={`${base}/decisions/${d.id}`} className="card block">
           <div className="flex items-start justify-between gap-2"><div><div className="text-[1rem] font-bold">{decTitle(d, locale)}</div><div className="text-[0.7813rem] text-ink-3">{decQuestion(d, locale)}</div></div><Pill tone="warn">{n >= b.members.length - 1 ? t("decisions.almost") : t("decisions.needsVotes")}</Pill></div>

@@ -39,7 +39,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </form>
 
       <div className="card mt-4"><div className="eyebrow mb-2">{t("settings.textSize")}</div><TextSizePicker /></div>
-      <form action={signOut} className="mt-8 text-center"><button className="text-[0.9rem] font-extrabold text-ink-3">{t("auth.signout")}</button></form>
+      <form action={signOut} className="mt-8 text-center"><button className="tap text-[0.9rem] font-extrabold text-ink-3">{t("auth.signout")}</button></form>
     </div>
   );
 }

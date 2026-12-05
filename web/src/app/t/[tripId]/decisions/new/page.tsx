@@ -11,7 +11,7 @@ export default async function NewDecision({ params, searchParams }: { params: Pr
   const { tripId } = await params; const sp = await searchParams; const [b, { t, locale }] = await Promise.all([loadTrip(tripId), getT()]); if (!b) notFound(); const base = `/t/${tripId}`;
   const pl = sp.place ? b.places.find(p => p.id === sp.place) : null;
   return (
-    <div className="mx-auto max-w-[560px]"><Link href={`${base}/decisions`} className="mb-2 inline-block text-[0.875rem] font-extrabold text-ink-2">‹ {t("decisions.title")}</Link><h1 className="text-[1.75rem]">{t("ui.startDecision")}</h1><p className="mb-4 text-ink-2">{t("ui.startDecisionSub")}</p>
+    <div className="mx-auto max-w-[560px]"><Link href={`${base}/decisions`} className="tap mb-2 inline-block text-[0.875rem] font-extrabold text-ink-2">‹ {t("decisions.title")}</Link><h1 className="text-[1.75rem]">{t("ui.startDecision")}</h1><p className="mb-4 text-ink-2">{t("ui.startDecisionSub")}</p>
       <form action={createDecision} className="flex flex-col gap-3"><input type="hidden" name="tripId" value={tripId} />
         <Field label={t("ui.deciding")}><input name="title" required maxLength={80} className="input" placeholder="e.g. Thursday dinner" defaultValue={pl ? "Dinner" : ""} /></Field>
         <Field label={t("ui.question")}><input name="question" maxLength={120} className="input" defaultValue={t("ui.whereEat")} /></Field>

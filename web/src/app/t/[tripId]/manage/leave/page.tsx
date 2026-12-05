@@ -16,7 +16,7 @@ export default async function LeaveTrip({ params, searchParams }: { params: Prom
   const owing = !!user && plan(b).some(p => p.fromUserId === user.id || p.toUserId === user.id);
   return (
     <div className="mx-auto max-w-[560px]">
-      <Link href="/trips" className="mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
+      <Link href="/trips" className="tap mb-3 inline-block font-bold text-teal-text">‹ {t("trips.title")}</Link>
       <h1 className="text-[1.75rem] leading-tight">🚪 {t("tripLeave.title", { name: b.trip.name })}</h1>
       {me?.role === "owner" ? <>
         <p role="alert" className="mt-4 rounded-2xl bg-warn-soft p-3 font-bold">{t("tripLeave.owner")}</p>

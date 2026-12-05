@@ -42,7 +42,7 @@ export default async function Memories({ params, searchParams }: { params: Promi
         </div>) : !otherPhotos.length && <div className="card text-ink-2">{t("ui.albumEmpty")}</div>}
         {otherPhotos.length > 0 && <div className="mb-4"><div className="mb-2 font-display text-[1.05rem] font-bold">🖼️ {t("photo.otherPhotos")}</div>{grid(otherPhotos)}</div>}
       </section>
-      <section className="mt-5"><div className="eyebrow mb-2">{t("ui.photos")}</div><div className="grid grid-cols-3 gap-2">{shots.map(i => <div key={i.id} className="relative aspect-square overflow-hidden rounded-xl"><img src={photoOf(b, i)!} alt="" className="h-full w-full object-cover" /><span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.6875rem] font-bold text-white">{itemTitle(i, locale)}</span></div>)}</div></section>
+      <section className="mt-5"><div className="eyebrow mb-2">{t("ui.photos")}</div><div className="grid grid-cols-3 gap-2">{shots.map(i => <div key={i.id} className="relative aspect-square overflow-hidden rounded-xl"><img src={photoOf(b, i)!} alt="" className="h-full w-full object-cover" /><span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.75rem] font-bold text-white">{itemTitle(i, locale)}</span></div>)}</div></section>
       <TripFilm tripId={tripId} source={filmSource(b, locale, demoNow(b.trip), t("film.snap"))} saved={filmSaved} editors={filmEditors} canEdit={["owner", "admin", "traveller"].includes(me?.role || "")} meName={me?.profile.name || ""} initialFilm={THEMES.includes(film as Theme) ? (film as Theme) : null} />
     </div>
   );

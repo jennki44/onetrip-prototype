@@ -57,3 +57,18 @@ export async function keepVoting(form: FormData) {
   const tripId = z.string().uuid().parse(form.get("tripId"));
   redirect(`/t/${tripId}/decisions`);
 }
+
+/** Owner or admin removes a decision. Its options and votes go with it; a plan item made from it stays. */
+export async function deleteDecision(form: FormData) {
+  const p = z.object({ tripId: z.string().uuid(), decisionId: z.string().uuid() }).parse({ tripId: form.get("tripId"), decisionId: form.get("decisionId") });
+  const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser(); if (!user) redirect("/signin");
+  const b = await loadTrip(p.tripId); if (!b) redirect("/trips");
+  const d = b.decisions.find(x => x.id === p.decisionId); if (!d) redirect(`/t/${p.tripId}/decisions`);
+  const role = b.everyone.find(m => m.user_id === user.id)?.role || "";
+  if (!["owner", "admin"].includes(role)) redirect(`/t/${p.tripId}/decisions/${d.id}`);
+  const { error } = await sb.from("decisions").delete().eq("id", d.id).eq("trip_id", p.tripId);
+  if (error) redirect(`/t/${p.tripId}/decisions/${d.id}`);
+  await sb.from("activity_log").insert({ trip_id: p.tripId, user_id: user.id, text: `Deleted the ${d.title} decision.` });
+  revalidatePath(`/t/${p.tripId}`, "layout");
+  redirect(`/t/${p.tripId}/decisions?deleted=${encodeURIComponent(d.title)}`);
+}
