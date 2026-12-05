@@ -11,6 +11,8 @@ export default async function NewTrip({ searchParams }: { searchParams: Promise<
   return (
     <div className="mx-auto w-full max-w-[520px] px-5 pt-8">
       <div className="mb-4"><Logo size={36} /></div>
+      {/* Way out: back to the trips list, where Create a trip lives. Same button as the AI planner and Join pages. */}
+      <Link href="/trips" className="btn btn-sm mb-3">‹ {t("trips.title")}</Link>
       <h1 className="text-[1.75rem]">{t("create.where")}</h1><p className="mb-4 text-ink-2">{t("create.basics")}</p>
       <Link href="/new/ai" className="card mb-5 flex items-center gap-3 border-2 border-teal p-4"><span className="text-[2rem]">✨</span><span className="flex-1"><b className="block text-[1.0625rem]">{t("ai.planTitle")}</b><span className="text-[0.875rem] text-ink-2">{t("ai.planCta")}</span></span><span className="text-[1.25rem] text-teal">›</span></Link>
       <div className="eyebrow mb-2">{t("ai.orManual")}</div>
