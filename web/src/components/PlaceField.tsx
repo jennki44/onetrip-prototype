@@ -24,6 +24,8 @@ export function PlaceField({ tripId, places, initial, name, onChange, activityNa
   const [value, setValue] = useState<PlaceValue>(initial);
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
+  // "✏️ 改地址" on the activity page links to the edit form with #address: open the sheet straight away.
+  useEffect(() => { if (name && window.location.hash === "#address") queueMicrotask(() => setOpen(true)); }, [name]);
   const set = (v: PlaceValue) => { setValue(v); onChange?.(v); setOpen(false); btn.current?.focus(); };
   // The activity's name: given by the quick add card, or read from the form's name field.
   const actName = () => (activityName ?? ((btn.current?.form?.elements.namedItem("title") as HTMLInputElement | null)?.value || "")).trim();
@@ -41,7 +43,7 @@ export function PlaceField({ tripId, places, initial, name, onChange, activityNa
   return (
     <div className="flex flex-col gap-1.5">
       {name && <input type="hidden" name={name} value={JSON.stringify(value)} />}
-      <button ref={btn} type="button" onClick={() => setOpen(true)} aria-label={t("place.aria", { name: title, addr: addr || t("place.noAddress") })}
+      <button ref={btn} id={name ? "address" : undefined} type="button" onClick={() => setOpen(true)} aria-label={t("place.aria", { name: title, addr: addr || t("place.noAddress") })}
         className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-2 p-2.5 text-left ${far ? "border-[#e9c77d] bg-warn-soft" : "border-teal bg-surface"}`}>
         <span aria-hidden className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-surface-2 text-[1.25rem]">{em}</span>
         <span className="min-w-0 flex-1">

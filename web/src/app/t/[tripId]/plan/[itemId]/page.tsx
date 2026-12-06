@@ -35,10 +35,10 @@ export default async function ItemDetail({ params, searchParams }: { params: Pro
       <div className="md:grid md:grid-cols-[1.15fr_.85fr] md:gap-6">
         <div>
           <div className="card"><div className="eyebrow mb-1">{t("item.where")}</div>
-            {pl ? <Link href={`${base}/map?focus=${pl.id}`} className="flex min-h-11 items-center justify-between"><b>{pl.emoji} {placeName(pl, locale)}</b><span className="text-ink-3">›</span></Link> : null}
+            {pl ? <Link href={`${base}/map?focus=${pl.id}&from=item-${i.id}`} className="flex min-h-11 items-center justify-between"><b>{pl.emoji} {placeName(pl, locale)}</b><span className="text-ink-3">›</span></Link> : null}
             {where ? <div className="mt-1 text-[0.9rem] text-ink-2">📍 {where}</div> : !pl ? <p className="text-[0.9rem] text-ink-2">{t("item.addWhere")}</p> : null}
             {pl && <div className="text-[0.7813rem] text-ink-3">{pl.area}{pl.rating ? ` · ⭐ ${pl.rating}` : ""}{pl.price_level ? ` · ${pl.price_level}` : ""}{pl.from_hotel_min != null ? ` · ${pl.from_hotel_min} min` : ""}</div>}
-            <div className="mt-3 flex flex-wrap gap-2">{nav && <a href={nav} target="_blank" rel="noopener noreferrer" className="btn btn-teal btn-sm">{t("ui.map.navigate")}</a>}{pl && <Link href={`${base}/map?focus=${pl.id}`} className="btn btn-sm">🗺 {t("item.map")}</Link>}{canEdit && <Link href={`${base}/plan/${i.id}/edit#address`} className="btn btn-sm">✏️ {t("item.editAddress")}</Link>}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{nav && <a href={nav} target="_blank" rel="noopener noreferrer" className="btn btn-teal btn-sm">{t("ui.map.navigate")}</a>}{pl && <Link href={`${base}/map?focus=${pl.id}&from=item-${i.id}`} className="btn btn-sm">🗺 {t("item.map")}</Link>}{canEdit && <Link href={`${base}/plan/new?edit=${i.id}#address`} className="btn btn-sm">✏️ {t("item.editAddress")}</Link>}</div>
           </div>
           <div className="card mt-3"><div className="eyebrow mb-2">{t("item.photos")}{album.length ? ` · ${album.length}` : ""}</div>
             {album.length > 0 && <div className="mb-3 grid grid-cols-3 gap-2">{album.map(ph2 => <div key={ph2.id} className="relative overflow-hidden rounded-xl bg-surface-2">
