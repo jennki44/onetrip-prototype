@@ -10,6 +10,9 @@ import { aiJson, takeAi } from "@/lib/ai/client";
 import { AI_KINDS, kindInfo, type AiKind } from "@/lib/ai/kinds";
 import { placeProvider } from "@/lib/places";
 import { metresBetween, reverseGeocode } from "@/lib/geocode";
+import { PlaceValueSchema, type PlaceValue } from "@/lib/trip/place-choice";
+import { resolvePlace } from "@/lib/trip/resolve-place";
+import type { TripPlaceOpt } from "@/components/PlaceField";
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
 
@@ -31,7 +34,7 @@ const QuickRead = z.object({
 type FoundPin = { name: string; lat: number; lng: number; address: string | null; area: string | null };
 export type QuickDraft = {
   title: string; title_zh: string; day: number; start: string; end: string; note: string; note_zh: string; cost: string; kind: AiKind;
-  placeId: string | null; place: FoundPin | null; status: "completed" | "proposed";
+  place: PlaceValue; places: TripPlaceOpt[]; status: "completed" | "proposed";
   match: { id: string; title: string; start: string } | null;
   days: { day: number; label: string }[]; today: number | null;
 };
@@ -75,6 +78,8 @@ export async function aiQuickRead(raw: z.input<typeof Read>): Promise<QuickResul
   const a = r.data;
 
   // Place: a nearby trip place the AI picked, a name match, the phone's own position, or a map search.
+  // The phone's position only counts with a photo or words like 呢度 / here: typing 爺爺屋企 at the park must not save the park.
+  const saysHere = /呢度|呢道|呢個位|這裡|这里|這兒|这儿|here/i.test(text);
   const lc = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const picked = a.nearbyIndex && nearby[a.nearbyIndex - 1] ? nearby[a.nearbyIndex - 1].x : null;
   // Same place in other words: every real word of a saved place's name appears in the AI's name ("Echo Point — Three Sisters" ≈ "Three Sisters at Echo Point Lookout").
@@ -83,7 +88,7 @@ export async function aiQuickRead(raw: z.input<typeof Read>): Promise<QuickResul
   const named = picked ?? b.places.find(x => lc(x.name) && (lc(x.name) === lc(a.title) || sameWords(x.name, a.title) || (x.name_zh && lc(x.name_zh) === lc(a.title_zh)))) ?? null;
   let place: FoundPin | null = null;
   if (named) place = named.lat != null && named.lng != null ? { name: placeName(named, locale), lat: named.lat, lng: named.lng, address: named.address, area: named.area } : null;
-  else if (here && !a.day) place = { name: a.title, lat: Math.round(here.lat * 1e5) / 1e5, lng: Math.round(here.lng * 1e5) / 1e5, address: spot?.name && spot?.area ? `${spot.name}, ${spot.area}` : spot?.area ?? null, area: spot?.area ?? null };
+  else if (here && !a.day && (image || saysHere)) place = { name: a.title, lat: Math.round(here.lat * 1e5) / 1e5, lng: Math.round(here.lng * 1e5) / 1e5, address: spot?.name && spot?.area ? `${spot.name}, ${spot.area}` : spot?.area ?? null, area: spot?.area ?? null };
   else place = await placeProvider().find(a.search || a.title, b.trip.destination, locale);
 
   const ok = (t: string | null) => (t && hhmm.safeParse(t).success ? t : "");
@@ -109,7 +114,9 @@ export async function aiQuickRead(raw: z.input<typeof Read>): Promise<QuickResul
     title: locale.startsWith("zh") && a.title_zh ? a.title_zh : a.title, title_zh: a.title_zh, day, start, end: ok(a.end),
     note: locale.startsWith("zh") && a.note_zh ? a.note_zh : a.note, note_zh: a.note_zh,
     cost: a.cost != null && a.cost > 0 ? String(Math.round(a.cost)) : "", kind: a.kind,
-    placeId: named?.id ?? null, place, status, match, days, today,
+    place: named ? { kind: "trip", id: named.id, src: "trip" } : place ? { kind: "new", name: "", pin: { lat: place.lat, lng: place.lng, address: place.address, area: place.area }, src: here && place.lat === Math.round(here.lat * 1e5) / 1e5 && place.lng === Math.round(here.lng * 1e5) / 1e5 ? "here" : "map" } : { kind: "none" },
+    places: b.places.map(x => ({ id: x.id, emoji: x.emoji, name: placeName(x, locale), alt: (locale.startsWith("zh") ? x.name : x.name_zh) || "", address: x.address, uses: b.items.filter(i => i.place_id === x.id).length })),
+    status, match, days, today,
   } };
 }
 
@@ -118,8 +125,7 @@ const Save = z.object({
   title: z.string().trim().max(120), titleEn: z.string().max(120), titleZh: z.string().max(120),
   day: z.number().int().min(1).max(60), start: hhmm, end: z.union([hhmm, z.literal("")]),
   note: z.string().max(500), noteEn: z.string().max(500), noteZh: z.string().max(500), cost: z.string().max(20),
-  kind: z.enum(AI_KINDS), status: z.enum(["completed", "proposed"]), placeId: z.string().uuid().nullable(),
-  place: z.object({ name: z.string().max(120), lat: z.number().finite(), lng: z.number().finite(), address: z.string().max(160).nullable(), area: z.string().max(60).nullable() }).nullable(),
+  kind: z.enum(AI_KINDS), status: z.enum(["completed", "proposed"]), place: PlaceValueSchema,
   photo: z.object({ fileName: z.string().trim().min(1).max(200), storagePath: z.string().max(400), sizeBytes: z.number().int().nonnegative() }).nullable(),
 });
 
@@ -144,11 +150,7 @@ export async function aiQuickSave(raw: z.input<typeof Save>) {
     title = same ? p.titleEn || p.title : p.title; const title_zh = same ? p.titleZh || null : null;
     const noteShown = zh ? p.noteZh : p.noteEn; const noteSame = p.note === noteShown;
     const note = noteSame ? p.noteEn || p.note || null : p.note || null; const note_zh = noteSame ? p.noteZh || null : null;
-    let placeId = p.placeId && b.places.some(x => x.id === p.placeId) ? p.placeId : null;
-    if (!placeId && p.place) {
-      const { data: pl } = await sb.from("places").insert({ trip_id: p.tripId, name: title, name_zh: title_zh, type: info.placeType, area: p.place.area, address: p.place.address, lat: p.place.lat, lng: p.place.lng, emoji: info.emoji, saved: false, created_by: user.id }).select("id").single();
-      placeId = (pl as { id: string } | null)?.id ?? null;
-    }
+    const pl = await resolvePlace(sb, b, user.id, p.place, { fallbackName: title, type: info.placeType, emoji: info.emoji, nameZh: title_zh }); const placeId = pl?.id ?? null;
     const cost = p.cost ? toMinor(Number(p.cost.replace(/[^\d.]/g, "")) || 0, b.trip.base_currency) : null;
     const { error } = await sb.from("itinerary_items").insert({ id, trip_id: p.tripId, day: p.day, start_time: p.start, end_time: p.end || null, title, title_zh, note, note_zh, place_id: placeId, emoji: info.emoji, category: info.category, status: p.status, participant_ids: b.members.map(m => m.user_id), cost_minor: cost, created_by: user.id });
     if (error) throw new Error(error.message);

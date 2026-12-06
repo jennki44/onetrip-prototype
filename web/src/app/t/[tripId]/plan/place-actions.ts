@@ -6,7 +6,7 @@ import { loadTrip } from "@/lib/trip/load";
 import { getLocale } from "@/lib/i18n/server";
 import { dayCount, dayLabel } from "@/lib/trip/derive";
 import { searchPlaces, type FoundPlace } from "@/lib/places";
-import { geocode, metresBetween } from "@/lib/geocode";
+import { geocode, metresBetween, reverseGeocode } from "@/lib/geocode";
 
 export type PlaceHit = FoundPlace & { km: number | null };
 const Found = z.object({ name: z.string().max(120), lat: z.number().finite(), lng: z.number().finite(), address: z.string().max(160).nullable(), area: z.string().max(60).nullable(), country: z.string().max(60).nullable().optional() });
@@ -80,4 +80,12 @@ export async function scheduleSavedPlace(raw: { tripId: string; placeId: string;
   await sb.from("notifications").insert({ trip_id: p.tripId, icon: "⭐", text: `${me.profile.name} suggested ${pl.name} for ${dayLabel(b.trip, p.day)}.`, link: { screen: "item", id } });
   revalidatePath(`/t/${p.tripId}`, "layout");
   return { id, day: p.day };
+}
+
+/** 📍 我而家喺度: the street address at the phone's position, for the 地點 row. Only runs when the person taps it. */
+export async function placeHere(raw: { tripId: string; lat: number; lng: number }): Promise<{ lat: number; lng: number; address: string | null; area: string | null } | null> {
+  const p = z.object({ tripId: z.string().uuid(), lat: z.number().finite(), lng: z.number().finite() }).safeParse(raw); if (!p.success) return null;
+  if (!(await currentUser())) return null;
+  const spot = await reverseGeocode(p.data.lat, p.data.lng, await getLocale()).catch(() => null);
+  return { lat: Math.round(p.data.lat * 1e5) / 1e5, lng: Math.round(p.data.lng * 1e5) / 1e5, address: spot?.name && spot?.area ? `${spot.name}, ${spot.area}`.slice(0, 160) : spot?.area ?? null, area: spot?.area?.slice(0, 60) ?? null };
 }

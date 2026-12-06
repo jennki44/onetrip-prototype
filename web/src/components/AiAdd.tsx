@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SpeechBar } from "./SpeechBar";
+import { PlaceField } from "./PlaceField";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/provider";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -94,7 +95,7 @@ export function AiAdd({ tripId, open, photo, onClose, onPhoto }: { tripId: strin
         const { error } = await supabaseBrowser().storage.from("documents").upload(key, big, { contentType: big.type || photo.type }); if (error) throw error;
         stored = { fileName: (photo.name || "photo.jpg").slice(0, 200), storagePath: key, sizeBytes: big.size };
       }
-      const r = await aiQuickSave({ tripId, itemId, join, title: draft.title.trim(), titleEn: zh ? "" : orig.title, titleZh: orig.title_zh, day: draft.day, start: draft.start, end: draft.end, note: draft.note.trim(), noteEn: zh ? "" : orig.note, noteZh: orig.note_zh, cost: draft.cost, kind: draft.kind, status: draft.status, placeId: draft.placeId, place: draft.place, photo: stored });
+      const r = await aiQuickSave({ tripId, itemId, join, title: draft.title.trim(), titleEn: zh ? "" : orig.title, titleZh: orig.title_zh, day: draft.day, start: draft.start, end: draft.end, note: draft.note.trim(), noteEn: zh ? "" : orig.note, noteZh: orig.note_zh, cost: draft.cost, kind: draft.kind, status: draft.status, place: draft.place, photo: stored });
       close(); router.push(`/t/${tripId}/plan?day=${r.day}`); router.refresh();
     } catch (e) { setErr(e instanceof Error ? e.message : t("ai.err.failed")); setBusy(""); }
   };
@@ -131,16 +132,16 @@ export function AiAdd({ tripId, open, photo, onClose, onPhoto }: { tripId: strin
             </div>
           )}
           <Field label={t("snap.name")}><input value={draft.title} maxLength={120} onChange={e => set("title", e.target.value)} className="input text-[1.125rem]" /></Field>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label={t("snap.day")}><select value={draft.day} onChange={e => set("day", Number(e.target.value))} className="input">{draft.days.map(d => <option key={d.day} value={d.day}>{d.day === draft.today ? t("snap.today") : d.label}</option>)}</select></Field>
+          <Field label={t("snap.day")}><select value={draft.day} onChange={e => set("day", Number(e.target.value))} className="input">{draft.days.map(d => <option key={d.day} value={d.day}>{d.day === draft.today ? `${t("snap.today")} · ${d.label}` : d.label}</option>)}</select></Field>
+          <div className="grid grid-cols-2 gap-2">
             <Field label={t("ui.start")}><input type="time" value={draft.start} onChange={e => set("start", e.target.value)} className="input" /></Field>
             <Field label={t("ui.end")}><input type="time" value={draft.end} onChange={e => set("end", e.target.value)} className="input" /></Field>
           </div>
-          <div className="card p-4">📍 {draft.place ? <><b>{draft.place.address || draft.place.area || draft.place.name}</b>{draft.placeId && <span className="ml-1 text-ink-3">· {t("ai.inTrip")}</span>}</> : <span className="text-warn">{t("ai.noAddress")}</span>}</div>
+          <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-extrabold text-ink-2">{t("ui.location")}</span><PlaceField key={orig?.title} tripId={tripId} places={draft.places} initial={draft.place} activityName={draft.title} onChange={v => set("place", v)} /></div>
           <Field label={t("money.notes")}><textarea value={draft.note} maxLength={500} onChange={e => set("note", e.target.value)} className="input min-h-20" /></Field>
           <div className="grid grid-cols-2 gap-2">
             <Field label={t("ai.cost")}><input value={draft.cost} inputMode="decimal" onChange={e => set("cost", e.target.value)} className="input" placeholder="0" /></Field>
-            <Field label={t("ui.status")}><div className="flex rounded-xl bg-surface-2 p-1">{(["completed", "proposed"] as const).map(s => <button key={s} type="button" onClick={() => set("status", s)} aria-pressed={draft.status === s} className={`flex-1 rounded-lg py-2 text-[0.875rem] font-extrabold ${draft.status === s ? "bg-surface text-ink shadow-card" : "text-ink-3"}`}>{t(`status.${s}`)}</button>)}</div></Field>
+            <Field label={t("ui.status")}><div className="flex rounded-xl bg-surface-2 p-1">{(["completed", "proposed"] as const).map(s => <button key={s} type="button" onClick={() => set("status", s)} aria-pressed={draft.status === s} className={`min-h-11 flex-1 rounded-lg text-[0.875rem] font-extrabold ${draft.status === s ? "bg-surface text-ink shadow-card" : "text-ink-3"}`}>{t(`status.${s}`)}</button>)}</div></Field>
           </div>
           <div className="flex gap-2"><button type="button" onClick={() => { setDraft(null); setOrig(null); }} className="btn flex-1">{t("ai.addWords")}</button><button type="button" onClick={() => save(false)} disabled={!!busy} className="btn btn-sun flex-[2] py-4 text-[1.0625rem] disabled:opacity-60">{busy === "saving" ? t("snap.saving") : t("snap.save")}</button></div>
         </>)}
